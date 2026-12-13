@@ -2,6 +2,10 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 const defaultsDeep = require('lodash.defaultsdeep');
 const path = require('path');
 
+// StartEditor：npm workspaces 会把依赖提升到根 node_modules，写死 'node_modules/xxx' 会找不到，
+// 统一改成按包解析出来的真实路径。
+const pkgDir = (name) => path.dirname(require.resolve(name + '/package.json'));
+
 const base = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
     devServer: {
@@ -122,14 +126,14 @@ module.exports = [
         },
         plugins: base.plugins.concat([
             new CopyWebpackPlugin([{
-                from: 'node_modules/scratch-blocks/media',
+                from: path.join(pkgDir('scratch-blocks'), 'media'),
                 to: 'media'
             }, {
-                from: 'node_modules/scratch-storage/dist/web'
+                from: path.join(pkgDir('scratch-storage'), 'dist', 'web')
             }, {
-                from: 'node_modules/scratch-render/dist/web'
+                from: path.join(pkgDir('scratch-render'), 'dist', 'web')
             }, {
-                from: 'node_modules/@turbowarp/scratch-svg-renderer/dist/web'
+                from: path.join(pkgDir('@turbowarp/scratch-svg-renderer'), 'dist', 'web')
             }, {
                 from: 'src/playground'
             }])

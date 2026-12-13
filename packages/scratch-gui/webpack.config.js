@@ -14,6 +14,11 @@ const postcssImport = require('postcss-import');
 const STATIC_PATH = process.env.STATIC_PATH || '/static';
 const {APP_NAME} = require('./src/lib/brand');
 
+// StartEditor：本仓库用 npm workspaces，scratch-blocks / scratch-vm 会被提升到根 node_modules
+// 或者直接软链到 packages/ 下的同级目录，写死 'node_modules/xxx' 会找不到，这里统一用解析结果。
+const scratchBlocksDir = path.dirname(require.resolve('scratch-blocks/package.json'));
+const scratchVmDir = path.dirname(require.resolve('scratch-vm/package.json'));
+
 const root = process.env.ROOT || '';
 if (root.length > 0 && !root.endsWith('/')) {
     throw new Error('If ROOT is defined, it must have a trailing slash.');
@@ -121,11 +126,11 @@ const base = {
         new CopyWebpackPlugin({
             patterns: [
                 {
-                    from: 'node_modules/scratch-blocks/media',
+                    from: path.join(scratchBlocksDir, 'media'),
                     to: 'static/blocks-media/default'
                 },
                 {
-                    from: 'node_modules/scratch-blocks/media',
+                    from: path.join(scratchBlocksDir, 'media'),
                     to: 'static/blocks-media/high-contrast'
                 },
                 {
@@ -286,7 +291,7 @@ module.exports = [
                     patterns: [
                         {
                             from: 'extension-worker.{js,js.map}',
-                            context: 'node_modules/scratch-vm/dist/web',
+                            context: path.join(scratchVmDir, 'dist', 'web'),
                             noErrorOnMissing: true
                         }
                     ]

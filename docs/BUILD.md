@@ -42,7 +42,39 @@ cd StartEditor
 git fetch --unshallow 2>/dev/null; git checkout main
 ```
 
-## 3. 构建构建器本身
+## 3. 装依赖、跑编辑器（改代码用这一步）
+
+根目录装一次，8 个 workspace 一起装好，`scratch-vm` / `scratch-blocks` 等会被软链到 `packages/` 下的本地目录 —— 改本地源码立刻生效，不用 `npm link`：
+
+```bash
+npm install --registry=https://registry.npmmirror.com
+```
+
+首次还要补两个编译产物（`dist/` 不入库，缺了编辑器起不来）：
+
+```bash
+npm run build --workspace=scratch-render    # -> packages/scratch-render/dist/web
+npm run build --workspace=scratch-vm        # -> packages/scratch-vm/dist/web
+npm run prepublish --workspace=scratch-gui  # 下载 microbit 固件，生成 src/generated/
+```
+
+然后启动开发服务器：
+
+```bash
+npm start --workspace=scratch-gui   # http://localhost:8601 ，改代码自动热更新
+```
+
+出静态生产包（`packages/scratch-gui/build/`，入口 `index.html` / `editor.html`）：
+
+```bash
+npm run build --workspace=scratch-gui
+```
+
+> 注：本仓库把 `scratch-gui` / `scratch-vm` 的 `webpack.config.js` 里写死的 `node_modules/scratch-xxx`
+> 改成了按包解析（`require.resolve`）。workspaces 会把依赖提升到根 `node_modules`，写死相对路径会
+> `Can't resolve` / `unable to locate`。同步上游时注意保留这两处改动。
+
+## 4. 构建构建器本身
 
 ```bash
 cd builder
@@ -56,7 +88,7 @@ npm start          # 开发模式，直接看到界面
 npm run dist       # 产物：builder/dist/StartEditorBuilder.exe
 ```
 
-## 4. 用构建器产出四种产物
+## 5. 用构建器产出四种产物
 
 界面方式：勾选需要的产物卡、选择输出目录、点「开始构建」。
 
