@@ -1,0 +1,9 @@
+[submodule "turbowarp/scratch-gui"]
+	path = turbowarp/scratch-gui
+	url = https://github.com/stellar-3976500662/scratch-gui.git
+[submodule "turbowarp/desktop"]
+	path = turbowarp/desktop
+	url = https://github.com/stellar-3976500662/desktop.git
+[submodule "turbowarp/packager"]
+	path = turbowarp/packager
+	url = https://github.com/stellar-3976500662/packager.git

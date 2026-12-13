@@ -57,7 +57,7 @@ turbowarp/
 ## 快速开始
 
 ```bash
-git clone --recurse-submodules https://github.com/<you>/StartEditor.git
+git clone --recurse-submodules https://github.com/stellar-3976500662/StartEditor.git
 cd StartEditor/builder
 npm install
 npm start            # 开发模式启动构建器

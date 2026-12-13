@@ -57,7 +57,7 @@ See [docs/REPOS.md](docs/REPOS.md) for the exact setup commands.
 ## Quick start
 
 ```bash
-git clone --recurse-submodules https://github.com/<you>/StartEditor.git
+git clone --recurse-submodules https://github.com/stellar-3976500662/StartEditor.git
 cd StartEditor/builder
 npm install
 npm start            # launch the builder in dev mode

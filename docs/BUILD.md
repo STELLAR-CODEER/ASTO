@@ -32,7 +32,7 @@ export GIT_CONFIG_VALUE_0="https://github.com/"
 ## 2. 拉取源码
 
 ```bash
-git clone --recurse-submodules https://github.com/<you>/StartEditor.git
+git clone --recurse-submodules https://github.com/stellar-3976500662/StartEditor.git
 cd StartEditor
 ```
 

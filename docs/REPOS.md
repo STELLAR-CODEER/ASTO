@@ -6,9 +6,9 @@ StartEditor 不复制上游源码。三个 TurboWarp 仓库各自 fork 一份，
 StartEditor/
 ├── builder/            # 本仓库自有代码
 ├── turbowarp/          # 三个子模块
-│   ├── scratch-gui     # -> <you>/scratch-gui
-│   ├── desktop         # -> <you>/desktop
-│   └── packager        # -> <you>/packager
+│   ├── scratch-gui     # -> stellar-3976500662/scratch-gui
+│   ├── desktop         # -> stellar-3976500662/desktop
+│   └── packager        # -> stellar-3976500662/packager
 └── .gitmodules
 ```
 
@@ -22,16 +22,16 @@ StartEditor/
 | 桌面外壳 | https://github.com/TurboWarp/desktop/fork |
 | 打包器 | https://github.com/TurboWarp/packager/fork |
 
-fork 完成后，把下面命令里的 `<you>` 换成你的 GitHub 用户名。
+下面的命令已按账号 `stellar-3976500662` 填好，换账号时全局替换即可。
 
 ## 二、挂子模块
 
 在 `StartEditor/` 根目录执行：
 
 ```bash
-git submodule add https://github.com/<you>/scratch-gui.git turbowarp/scratch-gui
-git submodule add https://github.com/<you>/desktop.git    turbowarp/desktop
-git submodule add https://github.com/<you>/packager.git   turbowarp/packager
+git submodule add https://github.com/stellar-3976500662/scratch-gui.git turbowarp/scratch-gui
+git submodule add https://github.com/stellar-3976500662/desktop.git    turbowarp/desktop
+git submodule add https://github.com/stellar-3976500662/packager.git   turbowarp/packager
 
 git add .gitmodules turbowarp
 git commit -m "chore: 挂载上游 TurboWarp fork 作为子模块"
@@ -42,13 +42,13 @@ git commit -m "chore: 挂载上游 TurboWarp fork 作为子模块"
 ```ini
 [submodule "turbowarp/scratch-gui"]
 	path = turbowarp/scratch-gui
-	url = https://github.com/<you>/scratch-gui.git
+	url = https://github.com/stellar-3976500662/scratch-gui.git
 [submodule "turbowarp/desktop"]
 	path = turbowarp/desktop
-	url = https://github.com/<you>/desktop.git
+	url = https://github.com/stellar-3976500662/desktop.git
 [submodule "turbowarp/packager"]
 	path = turbowarp/packager
-	url = https://github.com/<you>/packager.git
+	url = https://github.com/stellar-3976500662/packager.git
 ```
 
 ## 三、日常同步上游
