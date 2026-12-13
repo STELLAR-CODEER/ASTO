@@ -1,0 +1,12 @@
+# 统一换行符，避免 Windows 克隆后整仓 diff
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.ico binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.exe binary
+
+# 上游子模块内容不做换行转换
+turbowarp/** -text
