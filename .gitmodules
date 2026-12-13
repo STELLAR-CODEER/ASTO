@@ -22,3 +22,6 @@
 [submodule "turbowarp/scratch-audio"]
 	path = turbowarp/scratch-audio
 	url = https://github.com/stellar-3976500662/scratch-audio.git
+[submodule "turbowarp/scratch-parser"]
+	path = turbowarp/scratch-parser
+	url = https://github.com/stellar-3976500662/scratch-parser.git
