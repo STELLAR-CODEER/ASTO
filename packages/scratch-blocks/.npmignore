@@ -1,0 +1,17 @@
+# Development files
+.eslintrc
+/.editorconfig
+/.eslintignore
+/.github
+/dist
+/tests
+/webpack.config.js
+
+# Editor
+.settings
+.project
+*.komodoproject
+/nbproject/private/
+
+# Exclude already built packages from testing with npm pack
+/scratch-blocks-*.{tar,tgz}

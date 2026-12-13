@@ -1,0 +1,15 @@
+# OSX
+.DS_Store
+
+# NPM
+/node_modules
+npm-*
+
+# Editor
+.vscode
+.settings
+.project
+*.komodoproject
+/nbproject/private/
+
+/dist
