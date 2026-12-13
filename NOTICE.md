@@ -12,15 +12,20 @@ StartEditor is a derivative work. This file records the upstream projects it bui
 
 Copyright belongs to the TurboWarp contributors.
 
-### Scratch GUI / Scratch VM
+### Scratch engine packages (TurboWarp forks)
 
-The TurboWarp editor is itself a fork of the Scratch 3.0 editor.
+The editor's runtime is assembled from six packages, each with its own license:
 
-- https://github.com/scratchfoundation/scratch-gui — **BSD-3-Clause**
-- https://github.com/scratchfoundation/scratch-vm — **BSD-3-Clause**
-- https://github.com/scratchfoundation/scratch-render — **BSD-3-Clause**
+| Package | License |
+| --- | --- |
+| `scratch-vm` — https://github.com/TurboWarp/scratch-vm | MPL-2.0 |
+| `scratch-render` — https://github.com/TurboWarp/scratch-render | MPL-2.0 |
+| `scratch-parser` — https://github.com/TurboWarp/scratch-parser | MPL-2.0 |
+| `scratch-blocks` — https://github.com/TurboWarp/scratch-blocks | GPL-3.0 |
+| `scratch-paint` — https://github.com/TurboWarp/scratch-paint | GPL-3.0 |
+| `scratch-audio` — https://github.com/TurboWarp/scratch-audio | BSD-3-Clause |
 
-Copyright (c) Scratch Foundation.
+These trace back to the Scratch Foundation's original BSD-3-Clause codebase; the TurboWarp forks carry the licenses shown above.
 
 "Scratch" is a trademark of the Scratch Foundation. StartEditor does not claim any affiliation with or endorsement by the Scratch Foundation.
 
