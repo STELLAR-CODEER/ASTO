@@ -2,6 +2,7 @@
 node_modules/
 
 # build output
+webpack.singlefile.config.js
 dist/
 dist-old-*/
 build-single/

@@ -1,6 +1,6 @@
 # NOTICE
 
-StartEditor is a derivative work. This file records the upstream projects it builds on, their licenses, and the obligations that follow from them.
+ASTO is a derivative work. This file records the upstream projects it builds on, their licenses, and the obligations that follow from them.
 
 ## Upstream projects
 
@@ -27,7 +27,7 @@ The editor's runtime is assembled from six packages, each with its own license:
 
 These trace back to the Scratch Foundation's original BSD-3-Clause codebase; the TurboWarp forks carry the licenses shown above.
 
-"Scratch" is a trademark of the Scratch Foundation. StartEditor does not claim any affiliation with or endorsement by the Scratch Foundation.
+"Scratch" is a trademark of the Scratch Foundation. ASTO does not claim any affiliation with or endorsement by the Scratch Foundation.
 
 ### Blockly
 
@@ -39,9 +39,9 @@ https://github.com/electron/electron — **MIT**, Copyright Electron contributor
 
 ## License of this project
 
-StartEditor as a whole is distributed under **GPL-3.0** (see [LICENSE](LICENSE)), because it links against and derives from GPL-3.0 code.
+ASTO as a whole is distributed under **GPL-3.0** (see [LICENSE](LICENSE)), because it links against and derives from GPL-3.0 code.
 
-Practical consequences for anyone who redistributes a StartEditor build:
+Practical consequences for anyone who redistributes a ASTO build:
 
 1. Keep the copyright notices and the full GPL-3.0 text.
 2. Publish the complete corresponding source — the exact fork, at the exact commit, that the build was made from.

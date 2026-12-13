@@ -1,6 +1,8 @@
-# StartEditor
+# ASTO
 
-基于 [TurboWarp](https://turbowarp.org) 的 Scratch 改版编辑器。StartEditor 把 TurboWarp 编辑器封装成一条完整的交付流水线：桌面安装包、离线可用的单文件 HTML、可直接上传的网页部署包、符合 GitHub 规范的源码归档 —— 全部由一个黑色界面的构建器一键产出。
+> ASTO——心之所向.皆为星辰
+
+基于 [TurboWarp](https://turbowarp.org) 的 Scratch 改版编辑器。ASTO 把 TurboWarp 编辑器封装成一条完整的交付流水线：桌面安装包、离线可用的单文件 HTML、可直接上传的网页部署包、符合 GitHub 规范的源码归档 —— 全部由一个黑色界面的构建器一键产出。
 
 [English](README.md) | 简体中文
 
@@ -8,7 +10,7 @@
 
 ## 为什么不直接用 TurboWarp
 
-TurboWarp 是个很好的编辑器，但想把它变成一个**能交付的产品**，中间全是手工活：fork、编译、打包、压缩，最后还忘了图标。StartEditor 补的就是这最后一公里。
+TurboWarp 是个很好的编辑器，但想把它变成一个**能交付的产品**，中间全是手工活：fork、编译、打包、压缩，最后还忘了图标。ASTO 补的就是这最后一公里。
 
 | 产物 | 做法 |
 | --- | --- |
@@ -17,22 +19,22 @@ TurboWarp 是个很好的编辑器，但想把它变成一个**能交付的产�
 | **网页部署包** | 解压即用的静态站点，扔到任何主机都能跑 |
 | **源码归档包** | 标准仓库结构，`node_modules` 与编译产物全部剔除 |
 
-四种产物都由 **StartEditor 构建器**驱动 —— 单文件便携 `.exe`，黑底界面、四张产物卡、实时进度条与日志窗口。
+四种产物都由 **ASTO 构建器**驱动 —— 单文件便携 `.exe`，黑底界面、四张产物卡、实时进度条与日志窗口。
 
-![StartEditor 构建器](assets/builder.png)
+![ASTO 构建器](assets/builder.png)
 
 ## 特点
 
 - **是真的编辑器，不是换皮** —— 上游 `scratch-gui` 的 fork 保留了全部扩展、自定义积木与 TurboWarp 运行时特性。
-- **单文件是真的单** —— 上游构建会懒加载分块，并在运行时按相对路径取 `static/assets/*`，文件一旦离开原目录就裂图。StartEditor 把 149 处资源引用改写成 data URI，并为 Blockly 的 138 个 `blocks-media` 资源注入运行时补丁。
+- **单文件是真的单** —— 上游构建会懒加载分块，并在运行时按相对路径取 `static/assets/*`，文件一旦离开原目录就裂图。ASTO 把 149 处资源引用改写成 data URI，并为 Blockly 的 138 个 `blocks-media` 资源注入运行时补丁。
 - **桌面壳做得扎实** —— 固定 host 的自定义协议、为虚拟机和云桌面准备的显卡降级开关，图标从 `.exe` 一路覆盖到 favicon。
 - **构建可复现** —— npm 走镜像、GitHub 依赖走代理、首次运行自动补依赖。
 
 ## 仓库结构
 
 ```
-StartEditor/
-├── builder/              # StartEditor 构建器（Electron 应用）
+ASTO/
+├── builder/              # ASTO 构建器（Electron 应用）
 │   ├── main.js           # 构建编排 + 四条产物流水线
 │   ├── preload.js        # contextBridge 接口
 │   └── renderer/         # 黑色界面
@@ -63,8 +65,8 @@ packages/
 ## 快速开始
 
 ```bash
-git clone https://github.com/stellar-3976500662/StartEditor.git
-cd StartEditor/builder
+git clone https://github.com/stellar-3976500662/ASTO.git
+cd ASTO/builder
 npm install
 npm start            # 开发模式启动构建器
 ```
@@ -72,13 +74,13 @@ npm start            # 开发模式启动构建器
 打包成便携 exe：
 
 ```bash
-npm run dist          # -> dist/StartEditorBuilder.exe
+npm run dist          # -> dist/ASTOBuilder.exe
 ```
 
 无界面批量构建：
 
 ```bash
-SE_HEADLESS_OUT="./out" SE_PRODUCTS="source,web,html,desktop" ./StartEditorBuilder.exe
+SE_HEADLESS_OUT="./out" SE_PRODUCTS="source,web,html,desktop" ./ASTOBuilder.exe
 ```
 
 更多细节见 [docs/BUILD.md](docs/BUILD.md)。
@@ -91,7 +93,7 @@ SE_HEADLESS_OUT="./out" SE_PRODUCTS="source,web,html,desktop" ./StartEditorBuild
 
 ## 许可证
 
-StartEditor 采用 **GNU General Public License v3.0**，见 [LICENSE](LICENSE)。它派生自 TurboWarp 与 Scratch，因此整个项目适用 GPL。对外分发构建产物时，必须同时提供对应源码。
+ASTO 采用 **GNU General Public License v3.0**，见 [LICENSE](LICENSE)。它派生自 TurboWarp 与 Scratch，因此整个项目适用 GPL。对外分发构建产物时，必须同时提供对应源码。
 
 第三方组件及其许可证见 [NOTICE.md](NOTICE.md)。
 
@@ -101,4 +103,4 @@ StartEditor 采用 **GNU General Public License v3.0**，见 [LICENSE](LICENSE)�
 - [Scratch](https://github.com/scratchfoundation/scratch-gui)（Scratch Foundation）—— 原始编辑器
 - [Blockly](https://github.com/google/blockly) —— 积木引擎
 
-StartEditor 是独立的社区项目，与 Scratch Foundation 及 TurboWarp 维护者无隶属关系，也未获其背书。
+ASTO 是独立的社区项目，与 Scratch Foundation 及 TurboWarp 维护者无隶属关系，也未获其背书。

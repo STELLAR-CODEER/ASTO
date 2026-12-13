@@ -1,6 +1,8 @@
-# StartEditor
+# ASTO
 
-A Scratch mod built on top of [TurboWarp](https://turbowarp.org). StartEditor wraps the TurboWarp editor into a complete delivery pipeline: a desktop app, a single-file offline HTML build, a web-deployable package, and a GitHub-ready source archive — all produced by one dark-themed build tool.
+> ASTO——心之所向.皆为星辰
+
+A Scratch mod built on top of [TurboWarp](https://turbowarp.org). ASTO wraps the TurboWarp editor into a complete delivery pipeline: a desktop app, a single-file offline HTML build, a web-deployable package, and a GitHub-ready source archive — all produced by one dark-themed build tool.
 
 English | [简体中文](README.zh-CN.md)
 
@@ -8,7 +10,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Why another mod
 
-TurboWarp is a great editor, but shipping it as a *product* is still a manual chore: you fork, you build, you zip, you forget the icons. StartEditor adds the missing last mile.
+TurboWarp is a great editor, but shipping it as a *product* is still a manual chore: you fork, you build, you zip, you forget the icons. ASTO adds the missing last mile.
 
 | What you get | How |
 | --- | --- |
@@ -17,14 +19,14 @@ TurboWarp is a great editor, but shipping it as a *product* is still a manual ch
 | **Web deploy ZIP** | Drop-in static site, ready for any hosting |
 | **Source archive ZIP** | Standard repository layout, `node_modules` and build output stripped |
 
-All four are driven by **StartEditor Builder** — a portable single-file `.exe` with a black UI, four product cards, a live progress bar and a log console.
+All four are driven by **ASTO Builder** — a portable single-file `.exe` with a black UI, four product cards, a live progress bar and a log console.
 
-![StartEditor Builder](assets/builder.png)
+![ASTO Builder](assets/builder.png)
 
 ## Features
 
 - **Real editor, not a skin** — the upstream `scratch-gui` fork keeps every extension, custom block and TurboWarp runtime feature intact.
-- **Genuinely offline single file** — the upstream build lazy-loads chunks and references `static/assets/*` at runtime, which breaks the moment the file leaves its folder. StartEditor rewrites all 149 asset references into data URIs and injects a runtime patch for Blockly's 138 `blocks-media` assets.
+- **Genuinely offline single file** — the upstream build lazy-loads chunks and references `static/assets/*` at runtime, which breaks the moment the file leaves its folder. ASTO rewrites all 149 asset references into data URIs and injects a runtime patch for Blockly's 138 `blocks-media` assets.
 - **Desktop shell done right** — a fixed-host custom protocol, GPU-fallback switches for virtual machines and cloud desktops, and an icon applied everywhere from `.exe` to favicon.
 - **Reproducible builds** — npm through a mirror, GitHub dependencies through a proxy, automatic dependency install on first run.
 
@@ -33,9 +35,9 @@ All four are driven by **StartEditor Builder** — a portable single-file `.exe`
 Everything ships in **one repository**: the TurboWarp components are vendored under `packages/`, no submodules, one `git clone`.
 
 ```
-StartEditor/                  ~129 MB / 4969 files
+ASTO/                  ~129 MB / 4969 files
 ├── package.json              # npm workspaces root
-├── builder/                  # StartEditor Builder (Electron app)
+├── builder/                  # ASTO Builder (Electron app)
 │   ├── main.js               # build orchestration + the four product pipelines
 │   ├── preload.js            # contextBridge API
 │   └── renderer/             # black-theme UI
@@ -63,8 +65,8 @@ See [docs/REPOS.md](docs/REPOS.md) for the per-package provenance table and upst
 ## Quick start
 
 ```bash
-git clone https://github.com/stellar-3976500662/StartEditor.git
-cd StartEditor
+git clone https://github.com/stellar-3976500662/ASTO.git
+cd ASTO
 npm install          # links the 6 kernel packages via workspaces
 
 cd builder
@@ -75,13 +77,13 @@ npm start            # launch the builder in dev mode
 To produce a portable builder executable:
 
 ```bash
-npm run dist          # -> dist/StartEditorBuilder.exe
+npm run dist          # -> dist/ASTOBuilder.exe
 ```
 
 Headless / scripted bulk build:
 
 ```bash
-SE_HEADLESS_OUT="./out" SE_PRODUCTS="source,web,html,desktop" ./StartEditorBuilder.exe
+SE_HEADLESS_OUT="./out" SE_PRODUCTS="source,web,html,desktop" ./ASTOBuilder.exe
 ```
 
 More in [docs/BUILD.md](docs/BUILD.md).
@@ -94,7 +96,7 @@ More in [docs/BUILD.md](docs/BUILD.md).
 
 ## License
 
-StartEditor is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE). It is a derivative work of TurboWarp and Scratch, so the GPL applies to the whole. If you distribute a build, you must also make the corresponding source available.
+ASTO is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE). It is a derivative work of TurboWarp and Scratch, so the GPL applies to the whole. If you distribute a build, you must also make the corresponding source available.
 
 Third-party components and their licenses are listed in [NOTICE.md](NOTICE.md).
 
@@ -104,4 +106,4 @@ Third-party components and their licenses are listed in [NOTICE.md](NOTICE.md).
 - [Scratch](https://github.com/scratchfoundation/scratch-gui) by the Scratch Foundation — the original editor
 - [Blockly](https://github.com/google/blockly) — the block engine
 
-StartEditor is an independent community project. It is not affiliated with, endorsed by, or supported by the Scratch Foundation or the TurboWarp maintainers.
+ASTO is an independent community project. It is not affiliated with, endorsed by, or supported by the Scratch Foundation or the TurboWarp maintainers.
