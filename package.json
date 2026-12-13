@@ -1,0 +1,27 @@
+{
+  "name": "starteditor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StartEditor — a Scratch mod built on TurboWarp",
+  "homepage": "https://github.com/stellar-3976500662/StartEditor",
+  "license": "GPL-3.0-or-later",
+  "workspaces": [
+    "packages/scratch-gui",
+    "packages/scratch-vm",
+    "packages/scratch-blocks",
+    "packages/scratch-render",
+    "packages/scratch-paint",
+    "packages/scratch-audio",
+    "packages/scratch-parser",
+    "packages/packager"
+  ],
+  "scripts": {
+    "start": "npm start --workspace=scratch-gui",
+    "build:blocks": "npm run build --workspace=scratch-blocks",
+    "build:gui": "npm run build --workspace=scratch-gui",
+    "build:packager": "npm run build --workspace=@turbowarp/packager"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

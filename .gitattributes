@@ -9,4 +9,4 @@
 *.exe binary
 
 # 上游子模块内容不做换行转换
-turbowarp/** -text
+packages/** -text
