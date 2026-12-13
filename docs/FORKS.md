@@ -69,7 +69,7 @@ scratch-gui        ← 界面层：编辑器 UI、菜单、布局、主题
 
 ```bash
 ./scripts/wire-forks.sh remote
-cd turbowarp/scratch-gui && npm install
+cd packages/scratch-gui && npm install
 ```
 
 ### B · 本地接线（用于开发）
@@ -81,7 +81,7 @@ cd turbowarp/scratch-gui && npm install
 
 ```bash
 ./scripts/wire-forks.sh file
-cd turbowarp/scratch-gui && npm install
+cd packages/scratch-gui && npm install
 ```
 
 一个好消息：`scratch-vm` 的 `main` 是 `./src/index.js`，`scratch-render` 同理，**都是直接吃源码**，webpack 编译时现编，所以本地改完立刻生效，不需要先跑 `npm run build`。
@@ -89,7 +89,7 @@ cd turbowarp/scratch-gui && npm install
 例外是 `scratch-blocks` —— 它的产物需要先构建：
 
 ```bash
-cd turbowarp/scratch-blocks && npm install && npm run build
+cd packages/scratch-blocks && npm install && npm run build
 ```
 
 ## 推荐工作流
@@ -100,7 +100,7 @@ cd turbowarp/scratch-blocks && npm install && npm run build
 ./scripts/wire-forks.sh file     # 开发
 # ...改代码...
 ./scripts/wire-forks.sh remote   # 发版前切回
-cd turbowarp/scratch-gui && rm -rf node_modules/.package-lock.json && npm install
+cd packages/scratch-gui && rm -rf node_modules/.package-lock.json && npm install
 ```
 
 ## 分支标识（README 与 About）
@@ -123,7 +123,7 @@ GH_TOKEN=ghp_xxx ./scripts/brand-forks.sh          # 真跑：改 README + 提�
 
 不建议把 `scratch-vm` 改成 `starteditor-vm` 之类的名字，理由有三：
 
-1. **依赖地址全部要跟着改**。`github:owner/scratch-vm#develop` 这类引用在 npm、子模块、CI 里散落多处，改名就得多维护一套映射。
+1. **依赖地址全部要跟着改**。`github:owner/scratch-vm#develop` 这类引用在 npm、文档、CI 里散落多处，改名就得多维护一套映射。
 2. **GitHub 的重定向不是契约**。旧地址会 301 到新名，但只要有人重新占用了旧名字，重定向立即失效，届时克隆会静默失败。
 3. **对照上游成本变高**。保留原名，`git fetch upstream` 之后一眼就能比对；改名后每次读日志都要在脑子里翻译。
 
@@ -137,4 +137,4 @@ GH_TOKEN=ghp_xxx ./scripts/brand-forks.sh          # 真跑：改 README + 提�
 - **MPL-2.0**（`scratch-vm`、`scratch-render`、`scratch-parser`）—— 文件级传染。你改过的那几个文件必须以 MPL 公开，但可以和 GPL 代码混在一个更大的作品里。
 - **BSD-3-Clause**（`scratch-audio`）—— 宽松，保留版权声明即可。
 
-实践上不用记这些条款，把 fork 挂成子模块就够了：改动天然在你的 GitHub 上，任何构建产物都能顺着子模块指针找回对应源码，义务自动履行。
+实践上不用记这些条款：上游源码现在整包放在本仓库 `packages/` 下，任何构建产物都能顺着对应的 commit 找回源码，义务自动履行。

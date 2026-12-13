@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Node.js | 18+（推荐 22） | 构建器与网页编辑器 |
 | npm | 随 Node 附带 | 依赖安装 |
-| Git | 任意较新版本 | 拉取上游子模块 |
+| Git | 任意较新版本 | 克隆仓库 |
 | Windows 10/11 x64 | — | 仅桌面产物需要 |
 
 首次全量构建约需 4 GB 磁盘空间。
@@ -32,14 +32,14 @@ export GIT_CONFIG_VALUE_0="https://github.com/"
 ## 2. 拉取源码
 
 ```bash
-git clone --recurse-submodules https://github.com/stellar-3976500662/StartEditor.git
+git clone https://github.com/stellar-3976500662/StartEditor.git
 cd StartEditor
 ```
 
-如果克隆时忘了 `--recurse-submodules`：
+源码已随仓库一起下来，不需要子模块。若目录为空，检查是不是用了 `--depth 1` 并且被 filter 掉：
 
 ```bash
-git submodule update --init --recursive
+git fetch --unshallow 2>/dev/null; git checkout main
 ```
 
 ## 3. 构建构建器本身
@@ -78,7 +78,7 @@ SE_PRODUCTS="source,web,html,desktop" \
 
 ### `source` — 源码归档 ZIP
 
-把 `turbowarp/` 下的三个仓库连同 `builder/` 一起打包，剔除 `node_modules`、编译产物、source map、`.git`。产物可直接作为 GitHub Release 附件。
+把 `packages/` 下的 9 个组件连同 `builder/` 一起打包，剔除 `node_modules`、编译产物、source map、`.git`。产物可直接作为 GitHub Release 附件。
 
 ### `web` — 网页部署包
 

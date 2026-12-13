@@ -30,35 +30,44 @@ All four are driven by **StartEditor Builder** — a portable single-file `.exe`
 
 ## Repository layout
 
+Everything ships in **one repository**: the TurboWarp components are vendored under `packages/`, no submodules, one `git clone`.
+
 ```
-StartEditor/
-├── builder/              # StartEditor Builder (Electron app)
-│   ├── main.js           # build orchestration + the four product pipelines
-│   ├── preload.js        # contextBridge API
-│   └── renderer/         # black-theme UI
+StartEditor/                  ~129 MB / 4969 files
+├── package.json              # npm workspaces root
+├── builder/                  # StartEditor Builder (Electron app)
+│   ├── main.js               # build orchestration + the four product pipelines
+│   ├── preload.js            # contextBridge API
+│   └── renderer/             # black-theme UI
+├── packages/                 # upstream source snapshots
+│   ├── scratch-gui           # editor UI            (GPL-3.0)
+│   ├── scratch-vm            # VM / runtime        (MPL-2.0)
+│   ├── scratch-blocks        # block renderer      (GPL-3.0)
+│   ├── scratch-render        # WebGL stage         (MPL-2.0)
+│   ├── scratch-paint         # costume editor      (GPL-3.0)
+│   ├── scratch-audio         # audio engine        (BSD-3-Clause)
+│   ├── scratch-parser        # project parser      (MPL-2.0)
+│   ├── desktop               # desktop shell       (GPL-3.0)
+│   └── packager              # project packager    (MPL-2.0)
 ├── docs/
-│   ├── BUILD.md          # how to build the builder and the products
-│   └── REPOS.md          # upstream fork / submodule layout
-├── assets/               # icon, screenshots
-└── scripts/              # helper build scripts
+│   ├── BUILD.md              # how to build the builder and the products
+│   └── REPOS.md              # where the vendored code comes from
+├── assets/                   # icon, screenshots
+└── scripts/                  # helper build / publish scripts
 ```
 
-Upstream source is **not vendored here**. It lives in the three TurboWarp repositories this project forks, wired in as submodules:
+The cross-package dependencies that upstream declares as `github:TurboWarp/scratch-vm#develop` are wired to the workspace here, so the six kernel packages link to each other locally instead of being fetched from GitHub.
 
-```
-turbowarp/
-├── scratch-gui   # editor  (GPL-3.0)
-├── desktop       # desktop shell  (GPL-3.0)
-└── packager      # project packager  (MPL-2.0)
-```
-
-See [docs/REPOS.md](docs/REPOS.md) for the exact setup commands.
+See [docs/REPOS.md](docs/REPOS.md) for the per-package provenance table and upstream sync steps.
 
 ## Quick start
 
 ```bash
-git clone --recurse-submodules https://github.com/stellar-3976500662/StartEditor.git
-cd StartEditor/builder
+git clone https://github.com/stellar-3976500662/StartEditor.git
+cd StartEditor
+npm install          # links the 6 kernel packages via workspaces
+
+cd builder
 npm install
 npm start            # launch the builder in dev mode
 ```

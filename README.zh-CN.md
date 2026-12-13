@@ -38,18 +38,24 @@ StartEditor/
 │   └── renderer/         # 黑色界面
 ├── docs/
 │   ├── BUILD.md          # 如何构建构建器与各产物
-│   └── REPOS.md          # 上游 fork / 子模块布局
+│   └── REPOS.md          # 各组件来源与上游同步
 ├── assets/               # 图标、截图
 └── scripts/              # 辅助构建脚本
 ```
 
-上游源码**不内嵌在本仓库**，而是作为子模块，指向本项目 fork 的三个 TurboWarp 仓库：
+全部源码都在**同一个仓库**里：9 个 TurboWarp 组件以快照形式放在 `packages/` 下，没有子模块，一次 `git clone` 就够。
 
 ```
-turbowarp/
-├── scratch-gui   # 编辑器（GPL-3.0）
-├── desktop       # 桌面外壳（GPL-3.0）
-└── packager      # 项目打包器（MPL-2.0）
+packages/
+├── scratch-gui      # 编辑器 UI（GPL-3.0）
+├── scratch-vm       # 虚拟机（MPL-2.0）
+├── scratch-blocks   # 积木渲染（GPL-3.0）
+├── scratch-render   # 舞台渲染（MPL-2.0）
+├── scratch-paint    # 造型编辑器（GPL-3.0）
+├── scratch-audio    # 音频引擎（BSD-3-Clause）
+├── scratch-parser   # 项目解析（MPL-2.0）
+├── desktop          # 桌面外壳（GPL-3.0）
+└── packager         # 项目打包器（MPL-2.0）
 ```
 
 具体命令见 [docs/REPOS.md](docs/REPOS.md)。
@@ -57,7 +63,7 @@ turbowarp/
 ## 快速开始
 
 ```bash
-git clone --recurse-submodules https://github.com/stellar-3976500662/StartEditor.git
+git clone https://github.com/stellar-3976500662/StartEditor.git
 cd StartEditor/builder
 npm install
 npm start            # 开发模式启动构建器
