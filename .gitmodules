@@ -7,3 +7,18 @@
 [submodule "turbowarp/packager"]
 	path = turbowarp/packager
 	url = https://github.com/stellar-3976500662/packager.git
+[submodule "turbowarp/scratch-vm"]
+	path = turbowarp/scratch-vm
+	url = https://github.com/stellar-3976500662/scratch-vm.git
+[submodule "turbowarp/scratch-render"]
+	path = turbowarp/scratch-render
+	url = https://github.com/stellar-3976500662/scratch-render.git
+[submodule "turbowarp/scratch-blocks"]
+	path = turbowarp/scratch-blocks
+	url = https://github.com/stellar-3976500662/scratch-blocks.git
+[submodule "turbowarp/scratch-paint"]
+	path = turbowarp/scratch-paint
+	url = https://github.com/stellar-3976500662/scratch-paint.git
+[submodule "turbowarp/scratch-audio"]
+	path = turbowarp/scratch-audio
+	url = https://github.com/stellar-3976500662/scratch-audio.git

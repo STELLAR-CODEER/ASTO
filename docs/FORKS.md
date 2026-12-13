@@ -103,6 +103,32 @@ cd turbowarp/scratch-blocks && npm install && npm run build
 cd turbowarp/scratch-gui && rm -rf node_modules/.package-lock.json && npm install
 ```
 
+## 分支标识（README 与 About）
+
+九份 fork 默认带着 TurboWarp 的原版 README 和描述，看起来像是"随手 fork 了一下没动过"。`scripts/brand-forks.sh` 负责改写：
+
+- 在每个 README 顶部插入一段说明：这是 StartEditor 的分支、上游地址、许可证、改动范围。**上游原文完整保留在下方**，不做删改 —— 这样既表明身份，又不掩盖血缘。
+- 批量提交并推送。
+- 调 GitHub API 设置仓库 About（描述、主页指向 `StartEditor`、topics）。
+
+```bash
+DRY_RUN=1 ./scripts/brand-forks.sh                 # 先看会改什么
+GH_TOKEN=ghp_xxx ./scripts/brand-forks.sh          # 真跑：改 README + 提交推送 + 设 About
+./scripts/brand-forks.sh                           # 没有 token 时只改 README 并提交
+```
+
+没有 `GH_TOKEN` 时脚本只做本地部分，About 那步会跳过并提示。
+
+## 关于改仓库名
+
+不建议把 `scratch-vm` 改成 `starteditor-vm` 之类的名字，理由有三：
+
+1. **依赖地址全部要跟着改**。`github:owner/scratch-vm#develop` 这类引用在 npm、子模块、CI 里散落多处，改名就得多维护一套映射。
+2. **GitHub 的重定向不是契约**。旧地址会 301 到新名，但只要有人重新占用了旧名字，重定向立即失效，届时克隆会静默失败。
+3. **对照上游成本变高**。保留原名，`git fetch upstream` 之后一眼就能比对；改名后每次读日志都要在脑子里翻译。
+
+品牌识别交给 About 的 description、homepage 和 topics 就够了 —— 那三处才是在搜索和页面上真正被看到的地方，仓库名主要服务于工具链。
+
 ## 修改后的合规提醒
 
 许可证不统一，得分开对待：
