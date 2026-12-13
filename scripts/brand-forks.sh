@@ -178,7 +178,16 @@ for repo in "${REPOS[@]}"; do
   branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
   if git -C "$dir" log origin/"$branch"..HEAD --oneline 2>/dev/null | grep -q .; then
     echo -n "[推送] $repo ($branch) ... "
-    if git -C "$dir" push origin "$branch" >/dev/null 2>&1; then echo "OK"; else echo "失败（检查凭据）"; fi
+    # 有 token 时用 token 直推，免得再弹一次凭据窗口
+    if [ -n "${GH_TOKEN:-}" ]; then
+      if git -C "$dir" push -q "https://x-access-token:$GH_TOKEN@github.com/$OWNER/$repo.git" "HEAD:$branch" >/dev/null 2>&1; then
+        echo "OK"
+      else
+        echo "失败（token 权限不足？）"
+      fi
+    else
+      if git -C "$dir" push -q origin "$branch" >/dev/null 2>&1; then echo "OK"; else echo "失败（检查凭据）"; fi
+    fi
   else
     echo "[无需推送] $repo"
   fi
