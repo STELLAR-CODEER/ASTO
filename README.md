@@ -1,0 +1,98 @@
+# StartEditor
+
+A Scratch mod built on top of [TurboWarp](https://turbowarp.org). StartEditor wraps the TurboWarp editor into a complete delivery pipeline: a desktop app, a single-file offline HTML build, a web-deployable package, and a GitHub-ready source archive — all produced by one dark-themed build tool.
+
+English | [简体中文](README.zh-CN.md)
+
+---
+
+## Why another mod
+
+TurboWarp is a great editor, but shipping it as a *product* is still a manual chore: you fork, you build, you zip, you forget the icons. StartEditor adds the missing last mile.
+
+| What you get | How |
+| --- | --- |
+| **Desktop installer** | Full editor packaged as an Electron app with a custom `starteditor://` protocol, NSIS installer, own icon |
+| **Single-file HTML** | One `.html` file, double-click and the whole editor runs offline — every icon, sound and Blockly asset inlined as data URI |
+| **Web deploy ZIP** | Drop-in static site, ready for any hosting |
+| **Source archive ZIP** | Standard repository layout, `node_modules` and build output stripped |
+
+All four are driven by **StartEditor Builder** — a portable single-file `.exe` with a black UI, four product cards, a live progress bar and a log console.
+
+![StartEditor Builder](assets/builder.png)
+
+## Features
+
+- **Real editor, not a skin** — the upstream `scratch-gui` fork keeps every extension, custom block and TurboWarp runtime feature intact.
+- **Genuinely offline single file** — the upstream build lazy-loads chunks and references `static/assets/*` at runtime, which breaks the moment the file leaves its folder. StartEditor rewrites all 149 asset references into data URIs and injects a runtime patch for Blockly's 138 `blocks-media` assets.
+- **Desktop shell done right** — a fixed-host custom protocol, GPU-fallback switches for virtual machines and cloud desktops, and an icon applied everywhere from `.exe` to favicon.
+- **Reproducible builds** — npm through a mirror, GitHub dependencies through a proxy, automatic dependency install on first run.
+
+## Repository layout
+
+```
+StartEditor/
+├── builder/              # StartEditor Builder (Electron app)
+│   ├── main.js           # build orchestration + the four product pipelines
+│   ├── preload.js        # contextBridge API
+│   └── renderer/         # black-theme UI
+├── docs/
+│   ├── BUILD.md          # how to build the builder and the products
+│   └── REPOS.md          # upstream fork / submodule layout
+├── assets/               # icon, screenshots
+└── scripts/              # helper build scripts
+```
+
+Upstream source is **not vendored here**. It lives in the three TurboWarp repositories this project forks, wired in as submodules:
+
+```
+turbowarp/
+├── scratch-gui   # editor  (GPL-3.0)
+├── desktop       # desktop shell  (GPL-3.0)
+└── packager      # project packager  (MPL-2.0)
+```
+
+See [docs/REPOS.md](docs/REPOS.md) for the exact setup commands.
+
+## Quick start
+
+```bash
+git clone --recurse-submodules https://github.com/<you>/StartEditor.git
+cd StartEditor/builder
+npm install
+npm start            # launch the builder in dev mode
+```
+
+To produce a portable builder executable:
+
+```bash
+npm run dist          # -> dist/StartEditorBuilder.exe
+```
+
+Headless / scripted bulk build:
+
+```bash
+SE_HEADLESS_OUT="./out" SE_PRODUCTS="source,web,html,desktop" ./StartEditorBuilder.exe
+```
+
+More in [docs/BUILD.md](docs/BUILD.md).
+
+## Requirements
+
+- Node.js 18+ (22 recommended)
+- Windows 10/11 x64 for the desktop product
+- ~4 GB free disk for a full build (`node_modules`, Electron, installer staging)
+
+## License
+
+StartEditor is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE). It is a derivative work of TurboWarp and Scratch, so the GPL applies to the whole. If you distribute a build, you must also make the corresponding source available.
+
+Third-party components and their licenses are listed in [NOTICE.md](NOTICE.md).
+
+## Credits
+
+- [TurboWarp](https://github.com/TurboWarp) — the editor, desktop shell and packager this project is built on
+- [Scratch](https://github.com/scratchfoundation/scratch-gui) by the Scratch Foundation — the original editor
+- [Blockly](https://github.com/google/blockly) — the block engine
+
+StartEditor is an independent community project. It is not affiliated with, endorsed by, or supported by the Scratch Foundation or the TurboWarp maintainers.

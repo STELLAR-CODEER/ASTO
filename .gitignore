@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-old-*/
+build-single/
+out/
+
+# product output
+构建输出/
+output/
+
+# runtime caches
+.build-cache/
+.cache/
+.parcel-cache/
+
+# logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# generated artifacts of a full build
+*.exe
+!scripts/**/*.exe
+
+# local env
+.env
+.env.local

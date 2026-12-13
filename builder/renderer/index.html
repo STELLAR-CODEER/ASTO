@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>StartEditor 构建器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <img id="logo" class="logo" alt="SE">
+      <div class="hero-text">
+        <h1>StartEditor 构建器 <span class="ver" id="ver">v1.0.0</span></h1>
+        <p class="sub">TurboWarp 源码 → 桌面安装包 / 单文件 HTML / 源码仓库 / 网页部署包</p>
+      </div>
+      <div class="badge" id="sourceBadge">检测源码中…</div>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step">01</span>
+        <h2>选择打包产物</h2>
+        <span class="hint">可多选</span>
+      </div>
+      <div class="grid" id="products"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step">02</span>
+        <h2>输出位置</h2>
+        <span class="hint">所有产物都会保存到这里</span>
+      </div>
+      <div class="row">
+        <input id="outDir" class="input" spellcheck="false" autocomplete="off">
+        <button class="btn" id="browse">浏览…</button>
+      </div>
+      <div class="row options">
+        <label class="check"><input type="checkbox" id="reuse" checked><span>复用已有网页构建（更快）</span></label>
+        <label class="check"><input type="checkbox" id="openAfter" checked><span>完成后打开输出目录</span></label>
+      </div>
+    </section>
+
+    <section class="card grow">
+      <div class="card-head">
+        <span class="step">03</span>
+        <h2>构建进度</h2>
+        <span class="hint" id="status">准备就绪</span>
+      </div>
+      <div class="progress">
+        <div class="bar" id="bar"></div>
+        <span id="pct">0%</span>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+
+    <footer>
+      <div class="left">
+        <span class="dot" id="dot"></span>
+        <span id="footStatus">空闲</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="openOut">打开输出目录</button>
+        <button class="btn ghost" id="clear">清空日志</button>
+        <button class="btn primary" id="start">开始构建</button>
+      </div>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
