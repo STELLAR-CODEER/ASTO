@@ -38,6 +38,11 @@ ASTO/
 │   ├── main.js           # 构建编排 + 四条产物流水线
 │   ├── preload.js        # contextBridge 接口
 │   └── renderer/         # 黑色界面
+├── launcher/             # ASTO 启动器（预览当前源码编译出的编辑器）
+│   ├── main.js           # 启动器主进程
+│   ├── preview.js        # 指纹缓存 + 增量编译 + 本地静态服务
+│   ├── netease-api.js    # 网易云音源代理
+│   └── renderer/         # 启动器界面
 ├── docs/
 │   ├── BUILD.md          # 如何构建构建器与各产物
 │   └── REPOS.md          # 各组件来源与上游同步

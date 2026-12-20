@@ -40,7 +40,7 @@ function rootDir() {
 
 function iconPath() {
   const candidates = [
-    path.join(rootDir(), 'SE图标.ico'),
+    path.join(rootDir(), 'ASTO.ico'),
     path.join(process.resourcesPath || '', 'icon.ico'),
     path.join(__dirname, 'build', 'icon.ico')
   ];
@@ -619,11 +619,11 @@ async function buildSource(ctx, outDir) {
   const ico = iconPath();
   if (ico && fs.existsSync(ico)) {
     entries.push({ abs: ico, name: 'turbowarp/builder/build/icon.ico' });
-    entries.push({ abs: ico, name: 'turbowarp/builder/SE图标.ico' });
+    entries.push({ abs: ico, name: 'turbowarp/builder/ASTO图标.ico' });
   }
 
   const readme = [
-    '# StartEditor / TurboWarp 源码集合',
+    '# ASTO / TurboWarp 源码集合',
     '',
     '本压缩包为 GitHub 仓库标准规范结构，包含 TurboWarp 官方开源组件：',
     '',
@@ -634,7 +634,7 @@ async function buildSource(ctx, outDir) {
     '',
     '## 构建',
     '',
-    '运行 `StartEditor构建器.exe`，勾选需要的产物类型即可。',
+    '运行 `ASTO构建器.exe`，勾选需要的产物类型即可。',
     '',
     '## 许可',
     '',
@@ -643,7 +643,7 @@ async function buildSource(ctx, outDir) {
   ].join('\n');
   entries.unshift({ name: 'turbowarp/README.md', content: readme });
 
-  const target = path.join(outDir, 'StartEditor-源码仓库.zip');
+  const target = path.join(outDir, 'ASTO-源码仓库.zip');
   const tmp = `${target}.tmp`;
   log(`共 ${entries.length} 个文件`);
   await zipEntries(entries, tmp, '源码仓库');
@@ -660,7 +660,7 @@ async function buildWeb(ctx, outDir) {
   for (const f of walkFiles(dir)) {
     files.push({ abs: f.abs, name: f.rel });
   }
-  const target = path.join(outDir, 'StartEditor-网页部署.zip');
+  const target = path.join(outDir, 'ASTO-网页部署.zip');
   const tmp = `${target}.tmp`;
   await zipEntries(files, tmp, '网页部署包');
   fs.renameSync(tmp, target);
@@ -668,7 +668,7 @@ async function buildWeb(ctx, outDir) {
 }
 
 const SINGLEFILE_CONFIG = `/*
- * StartEditor 单文件构建配置（由构建器自动生成）
+ * ASTO 单文件构建配置（由构建器自动生成）
  * 只编译编辑器入口，并强制把所有异步分块合并成一个 JS，便于完整内联。
  */
 const path = require('path');
@@ -737,7 +737,7 @@ async function buildSingleHtml(ctx, outDir) {
   progress(60);
   const html = inlineHtml(fs.readFileSync(page, 'utf8'), dir);
   progress(90);
-  const target = path.join(outDir, 'StartEditor-单文件.html');
+  const target = path.join(outDir, 'ASTO-单文件.html');
   fs.writeFileSync(target, html, 'utf8');
   log('提示：编辑器主体已内联；素材库、在线扩展等运行时资源仍可能需要联网。');
   progress(100);
@@ -881,18 +881,18 @@ async function buildDesktop(ctx, outDir) {
 
   const pkg = {
     name: 'starteditor-desktop',
-    productName: 'StartEditor',
+    productName: 'ASTO',
     version: VERSION,
-    description: 'StartEditor - based on TurboWarp',
+    description: 'ASTO - based on TurboWarp',
     main: 'main.js',
-    author: 'StartEditor',
+    author: 'ASTO',
     devDependencies: {
       electron: '^35.0.0',
       'electron-builder': '^26.0.0'
     },
     build: {
       appId: 'com.starteditor.desktop',
-      productName: 'StartEditor',
+      productName: 'ASTO',
       directories: { output: distName },
       files: ['main.js', 'preload.js', `${appDirName}/**/*`, 'build/**/*', 'package.json'],
       win: {
@@ -904,7 +904,7 @@ async function buildDesktop(ctx, outDir) {
         allowToChangeInstallationDirectory: true,
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
-        artifactName: 'StartEditor-Setup-${version}.${ext}'
+        artifactName: 'ASTO-Setup-${version}.${ext}'
       }
     }
   };
@@ -945,7 +945,7 @@ async function buildDesktop(ctx, outDir) {
         .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
     : [];
   if (!exes.length) throw new BuildError('electron-builder 未生成 EXE 安装包');
-  const target = path.join(outDir, 'StartEditor-安装程序.exe');
+  const target = path.join(outDir, 'ASTO-安装程序.exe');
   fs.copyFileSync(exes[0], target);
   progress(100);
   return target;
@@ -1003,7 +1003,7 @@ function createWindow() {
     minWidth: 820,
     minHeight: 700,
     backgroundColor: '#0F0F0F',
-    title: 'StartEditor 构建器',
+    title: 'ASTO 构建器',
     icon: icon && fs.existsSync(icon) ? icon : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -1042,7 +1042,7 @@ function cliArg(name) {
 
 app.whenReady().then(() => {
   // 无界面批量构建：
-  //   StartEditor构建器.exe --headless-out=目录 --products=source,web,html,desktop
+  //   ASTO构建器.exe --headless-out=目录 --products=source,web,html,desktop
   // 也支持环境变量 SE_HEADLESS_OUT / SE_PRODUCTS（打包后更可靠）
   const headlessOut = process.env.SE_HEADLESS_OUT || cliArg('headless-out');
   if (headlessOut) {

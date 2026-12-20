@@ -41,6 +41,11 @@ ASTO/                  ~129 MB / 4969 files
 │   ├── main.js               # build orchestration + the four product pipelines
 │   ├── preload.js            # contextBridge API
 │   └── renderer/             # black-theme UI
+├── launcher/                 # ASTO Launcher (preview editor from current source)
+│   ├── main.js               # launcher main process
+│   ├── preview.js            # fingerprint cache + incremental build + local server
+│   ├── netease-api.js        # NetEase Cloud Music proxy
+│   └── renderer/             # launcher UI
 ├── packages/                 # upstream source snapshots
 │   ├── scratch-gui           # editor UI            (GPL-3.0)
 │   ├── scratch-vm            # VM / runtime        (MPL-2.0)

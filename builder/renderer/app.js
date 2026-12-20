@@ -12,7 +12,7 @@ const ICONS = {
 };
 
 const PRODUCTS = [
-  { key: 'desktop', title: '桌面端安装程序 (EXE)', desc: 'Electron 封装 + NSIS 安装包，自带 SE 图标' },
+  { key: 'desktop', title: '桌面端安装程序 (EXE)', desc: 'Electron 封装 + NSIS 安装包，自带 ASTO 图标' },
   { key: 'html', title: '单文件 HTML', desc: '样式 / 脚本 / 小素材全部内联，双击即可打开' },
   { key: 'source', title: 'GitHub 源码仓库 ZIP', desc: '标准仓库结构，排除 .git / node_modules' },
   { key: 'web', title: '网页部署 ZIP', desc: '编译后的静态站点，可直接上传服务器' }
@@ -157,10 +157,10 @@ async function init() {
   if (state.info.iconData) els.logo.src = state.info.iconData;
   const sep = state.info.sep || '/';
   els.outDir.value = state.info.root + sep + '构建输出';
-  els.sourceBadge.textContent = state.info.sourceExists ? '源码就绪' : '未找到 TurboWarp 源码';
+  els.sourceBadge.textContent = state.info.sourceExists ? '源码就绪' : '未找到 ASTO 源码';
   els.sourceBadge.classList.toggle('warn', !state.info.sourceExists);
   renderProducts();
-  log('StartEditor 构建器已就绪。勾选产物后点击「开始构建」。');
+  log('ASTO 构建器已就绪。勾选产物后点击「开始构建」。');
 
   els.browse.addEventListener('click', async () => {
     const dir = await window.builder.chooseDir();

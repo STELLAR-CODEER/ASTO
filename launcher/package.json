@@ -1,0 +1,50 @@
+{
+  "name": "asto-launcher",
+  "version": "1.0.0",
+  "description": "ASTO 启动器 - 直接预览当前源码编译出的编辑器",
+  "main": "main.js",
+  "author": "ASTO",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node scripts/pack.js",
+    "dist:raw": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.asto.launcher",
+    "productName": "ASTO 启动器",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preview-preload.js",
+      "preload.js",
+      "preview.js",
+      "netease-api.js",
+      "renderer/**/*",
+      "build/icon.ico",
+      "package.json",
+      "!scripts/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "ASTO 启动器.exe"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+    <title>ASTO 启动器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="bar">
+        <div class="brand">
+            <img class="logo" src="logo-256.png" alt="ASTO" draggable="false">
+            <span class="name">ASTO</span>
+            <span class="kind">启动器</span>
+        </div>
+        <button class="close" id="close" title="关闭（Esc）" aria-label="关闭">
+            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+                <path d="M1 1 L11 11 M11 1 L1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+            </svg>
+        </button>
+    </header>
+
+    <main>
+        <div class="intro">
+            <h1>从当前源码直接预览</h1>
+            <p>改了源码会自动重新编译，没改动则直接秒开。</p>
+        </div>
+
+        <div class="cards">
+            <button class="card" id="desktop" data-mode="desktop">
+                <svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8.5 20.5h7M12 17v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                </svg>
+                <span class="label">桌面端</span>
+                <span class="desc">独立应用窗口，无地址栏</span>
+                <span class="arrow"></span>
+            </button>
+
+            <button class="card" id="web" data-mode="web">
+                <svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M2.9 12h18.2M12 2.8c2.6 2.5 4 5.8 4 9.2s-1.4 6.7-4 9.2c-2.6-2.5-4-5.8-4-9.2s1.4-6.7 4-9.2z"
+                          fill="none" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span class="label">网页端</span>
+                <span class="desc">用浏览器打开，带地址栏</span>
+                <span class="arrow"></span>
+            </button>
+        </div>
+
+        <div class="state" id="state">
+            <span class="dot" id="dot"></span>
+            <span class="stateText" id="status">正在启动…</span>
+            <span class="badge" id="badge"></span>
+        </div>
+    </main>
+
+    <footer>
+        <div class="row">
+            <span class="key">源码</span>
+            <span class="val" id="path">检测中…</span>
+        </div>
+        <div class="row">
+            <span class="key">地址</span>
+            <span class="val" id="url">尚未生成</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

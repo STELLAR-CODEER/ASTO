@@ -1,9 +1,9 @@
 {
-  "name": "starteditor-builder",
+  "name": "asto-builder",
   "version": "1.0.0",
-  "description": "StartEditor 构建器 - 将 TurboWarp 源码打包为多种交付产物",
+  "description": "ASTO 构建器 - 将 ASTO 源码打包为多种交付产物",
   "main": "main.js",
-  "author": "StartEditor",
+  "author": "ASTO",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -17,8 +17,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.starteditor.builder",
-    "productName": "StartEditor构建器",
+    "appId": "com.asto.builder",
+    "productName": "ASTO构建器",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -48,7 +48,7 @@
       ]
     },
     "portable": {
-      "artifactName": "StartEditor构建器.exe"
+      "artifactName": "ASTO构建器.exe"
     }
   }
 }
