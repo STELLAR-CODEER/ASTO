@@ -1,0 +1,52 @@
+@import "../../css/colors.css";
+
+/* ASTO: 最小化弹窗标签与工作区标签之间的分隔线 */
+.divider {
+    flex: 0 0 auto;
+    height: 1px;
+    width: 80%;
+    align-self: center;
+    margin: 0.35rem 0 0.2rem 0;
+    background-color: $ui-black-transparent;
+}
+
+/* ASTO: 最小化弹窗的标签按钮，仿照工作区 .tab 的外观 */
+.minimizedTab {
+    flex: 0 0 auto;
+    height: 3.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.2rem 0.15rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 0.7rem;
+    background-color: $ui-white;
+    color: $text-primary;
+    font-size: 0.62rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 160ms ease, border-color 160ms ease;
+    -webkit-app-region: no-drag;
+}
+
+.minimizedTab:hover {
+    background-color: $ui-tertiary;
+    border-color: $looks-secondary;
+}
+
+.tabIcon {
+    font-size: 1rem;
+    line-height: 1;
+    opacity: 0.7;
+}
+
+.tabLabel {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+}

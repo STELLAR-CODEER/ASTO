@@ -420,9 +420,6 @@ Blockly.VerticalFlyout.prototype.scrollTo = function(pos) {
  * @private
  */
 Blockly.VerticalFlyout.prototype.wheel_ = function(e) {
-  // remove scrollTarget to stop auto scrolling in stepScrollAnimation
-  this.scrollTarget = null;
-
   var delta = e.deltaY;
 
   if (delta) {
@@ -432,11 +429,14 @@ Blockly.VerticalFlyout.prototype.wheel_ = function(e) {
       delta *= 10;
     }
     var metrics = this.getMetrics_();
-    var pos = (metrics.viewTop - metrics.contentTop) + delta;
+    // ASTO: 基于当前动画目标累加，让连续滚动平滑衔接（无 Q 弹的过渡动画）。
+    var current = this.scrollTarget === null ? (metrics.viewTop - metrics.contentTop) : this.scrollTarget;
+    var pos = current + delta;
     var limit = metrics.contentHeight - metrics.viewHeight;
     pos = Math.min(pos, limit);
     pos = Math.max(pos, 0);
-    this.scrollbar_.set(pos);
+    this.scrollTarget = pos;
+    this.startScrollAnimation();
     // When the flyout moves from a wheel event, hide WidgetDiv and DropDownDiv.
     Blockly.WidgetDiv.hide(true);
     Blockly.DropDownDiv.hideWithoutAnimation();

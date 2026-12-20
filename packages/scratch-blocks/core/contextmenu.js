@@ -152,6 +152,21 @@ Blockly.ContextMenu.position_ = function(menu, e, rtl) {
   }
 
   Blockly.WidgetDiv.positionWithAnchor(viewportBBox, anchorBBox, menuSize, rtl);
+
+  /* ASTO: 右键菜单优先贴在鼠标下方。原版在空间不足时会把整张菜单翻到
+     鼠标上方，在积木区偏下位置右键会感觉菜单"偏移太高"。这里改成只
+     上移刚好放得下的距离，菜单仍贴近鼠标。 */
+  var widgetTop = parseInt(Blockly.WidgetDiv.DIV.style.top, 10);
+  if (!isNaN(widgetTop) && widgetTop < anchorBBox.top) {
+    var maxTop = viewportBBox.bottom - menuSize.height;
+    if (maxTop < viewportBBox.top) maxTop = viewportBBox.top;
+    var astoTop = Math.min(anchorBBox.top, maxTop);
+    if (astoTop < viewportBBox.top) astoTop = viewportBBox.top;
+    Blockly.WidgetDiv.DIV.style.top = astoTop + 'px';
+    Blockly.WidgetDiv.DIV.style.height =
+        Math.min(menuSize.height, viewportBBox.bottom - astoTop) + 'px';
+  }
+
   // Calling menuDom.focus() has to wait until after the menu has been placed
   // correctly.  Otherwise it will cause a page scroll to get the misplaced menu
   // in view.  See issue #1329.
@@ -532,3 +547,21 @@ Blockly.ContextMenu.workspaceCommentOption = function(ws, e) {
 };
 
 // End helper functions for creating context menu options.
+
+/* ASTO: 点击空白处关闭右键菜单。
+   Blockly 原本只在工作区内部点击时关闭，点击舞台/标签栏等空白处不关。
+   这里加全局兜底：点击目标不在右键菜单内、也不是右键触发时，关闭菜单。 */
+if (typeof document !== 'undefined' && !Blockly.ContextMenu._astoOutsideBound) {
+  Blockly.ContextMenu._astoOutsideBound = true;
+  document.addEventListener('mousedown', function (e) {
+    // 右键触发时不处理（菜单即将由 contextmenu 事件打开）
+    if (e.button !== 0) return;
+    var widget = Blockly.WidgetDiv && Blockly.WidgetDiv.DIV;
+    var menuEl = widget && widget.firstElementChild;
+    // 点击菜单项内部不关闭（让菜单项回调执行）
+    if (menuEl && menuEl.contains && menuEl.contains(e.target)) return;
+    if (Blockly.WidgetDiv && Blockly.WidgetDiv.owner_ === Blockly.ContextMenu) {
+      Blockly.ContextMenu.hide();
+    }
+  }, true);
+}

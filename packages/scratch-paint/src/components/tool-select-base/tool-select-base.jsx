@@ -14,6 +14,13 @@ const formatWithKeyBinding = (description, keybinding) => {
     return `${description} (${keybinding})`;
 };
 
+// ASTO: 按住 Ctrl 划过工具按钮即可快速切换工具（无需点击）
+const handleCtrlEnter = props => e => {
+    if ((e.ctrlKey || e.metaKey) && !props.disabled) {
+        props.onMouseDown();
+    }
+};
+
 const ToolSelectComponent = props => (
     <Button
         className={
@@ -24,6 +31,7 @@ const ToolSelectComponent = props => (
         disabled={props.disabled}
         title={formatWithKeyBinding(props.intl.formatMessage(props.imgDescriptor), props.keybinding)}
         onClick={props.onMouseDown}
+        onMouseEnter={handleCtrlEnter(props)}
     >
         <img
             alt={props.intl.formatMessage(props.imgDescriptor)}

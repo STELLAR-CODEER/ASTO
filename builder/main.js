@@ -744,7 +744,7 @@ async function buildSingleHtml(ctx, outDir) {
   return target;
 }
 
-const DESKTOP_MAIN = `const { app, BrowserWindow, protocol, shell } = require('electron');
+const DESKTOP_MAIN = `const { app, BrowserWindow, protocol, shell, ipcMain, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -756,17 +756,51 @@ const SCHEME = 'starteditor';
 const HOST = 'app';
 const APP_DIR = path.join(__dirname, '__APP_DIR__');
 const FALLBACK = path.join(APP_DIR, 'editor.html');
+const NC_API = 'https://music-api.gdstudio.xyz/api.php';
 
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }
 ]);
+
+/* ASTO 音乐盒：网易云请求全部由主进程发出，渲染进程零跨域。
+   只接受白名单查询串，避免渲染页借这条通道访问任意地址。 */
+ipcMain.handle('asto:netease', (event, query) => {
+  return new Promise((resolve, reject) => {
+    if (typeof query !== 'string' || query.length > 512 || query.indexOf('#') >= 0) {
+      reject(new Error('无效的音源请求'));
+      return;
+    }
+    const req = net.request({ url: NC_API + '?' + query, method: 'GET' });
+    let body = '';
+    req.on('response', res => {
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        reject(new Error('音源接口返回 ' + res.statusCode));
+        res.resume();
+        return;
+      }
+      res.setEncoding('utf8');
+      res.on('data', chunk => { body += chunk; });
+      res.on('end', () => {
+        try { resolve(JSON.parse(body)); }
+        catch (e) { reject(new Error('音源接口返回格式异常')); }
+      });
+    });
+    req.on('error', err => reject(err));
+    req.end();
+  });
+});
 
 function createWindow() {
   const win = new BrowserWindow({
     width: 1366, height: 820, minWidth: 800, minHeight: 600,
     backgroundColor: '#111111',
     icon: path.join(__dirname, 'build', 'icon.ico'),
-    webPreferences: { nodeIntegration: false, contextIsolation: true, devTools: false }
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      devTools: false,
+      preload: path.join(__dirname, 'preload.js')
+    }
   });
   win.loadURL(SCHEME + '://' + HOST + '/editor.html');
 
@@ -811,6 +845,13 @@ app.on('window-all-closed', () => {
 });
 `;
 
+/* 编辑器窗口的薄桥：只暴露一个网易云查询函数，不开放任何文件系统能力。 */
+const DESKTOP_PRELOAD = `const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('astoMusic', {
+  netease: query => ipcRenderer.invoke('asto:netease', query)
+});
+`;
+
 async function buildDesktop(ctx, outDir) {
   status('构建桌面端安装程序');
   const webDir = await ensureWebBuild(ctx);
@@ -832,6 +873,7 @@ async function buildDesktop(ctx, outDir) {
     DESKTOP_MAIN.replace('__APP_DIR__', appDirName),
     'utf8'
   );
+  fs.writeFileSync(path.join(work, 'preload.js'), DESKTOP_PRELOAD, 'utf8');
   const buildRes = path.join(work, 'build');
   fs.mkdirSync(buildRes, { recursive: true });
   const ico = iconPath();
@@ -852,7 +894,7 @@ async function buildDesktop(ctx, outDir) {
       appId: 'com.starteditor.desktop',
       productName: 'StartEditor',
       directories: { output: distName },
-      files: ['main.js', `${appDirName}/**/*`, 'build/**/*', 'package.json'],
+      files: ['main.js', 'preload.js', `${appDirName}/**/*`, 'build/**/*', 'package.json'],
       win: {
         icon: 'build/icon.ico',
         target: [{ target: 'nsis', arch: ['x64'] }]

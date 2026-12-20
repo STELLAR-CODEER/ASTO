@@ -10,6 +10,9 @@
 
 .body-wrapper {
     flex-grow: 1;
+    /* Standard flex item fix: allow the page to shrink below its content's
+       intrinsic width so the desktop window can be narrower than 1024px. */
+    min-width: 0;
     background-color: $ui-primary;
 }
 
@@ -56,39 +59,104 @@
     flex-direction: column;
 }
 
+/* ASTO: 标签栏竖排在积木区左侧（代码/造型/声音） */
 .tab-list {
-    height: $stage-menu-height;
-    width: 250px; /* Match width of the toolbox */
+    /* !important 必需：TurboWarp 查找栏插件 (find-bar/userstyle.css) 会注入
+       [class*="gui_tab-list_"] { width: 100% } 把标签栏撑满整行，
+       导致竖排标签把积木面板挤成 0 宽、积木区空白。此处提权锁定窄列。 */
+    width: 3.6rem !important; /* 竖排标签栏宽度，紧贴积木分类栏左侧 */
+    height: 100% !important;
     display: flex;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: stretch;
     flex-shrink: 0;
 
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 500;
-    font-size: 0.80rem;
+    /* ASTO: 标签栏用独立字体，与正文区分 */
+    font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    font-weight: 600;
+    font-size: 0.72rem;
 
     /* Overrides for react-tabs styling */
     margin: 0 !important;
     border-bottom: 0 !important;
 
+    /* ASTO: 整列标签栏背景条 + 圆角，与工作区分隔（不设 position，避免改变查找栏 absolute 定位基准） */
+    background-color: $ui-white;
+    border-top-right-radius: $space;
+    border-bottom-right-radius: $space;
+    box-shadow: 3px 0 8px 0 $ui-black-transparent;
+
     color: $text-primary;
+    padding-top: $space;
+    gap: 0.3rem;
+}
+
+/* ASTO: 标签栏（代码/造型/声音）在所有界面始终显示，方便随时切换。 */
+
+/* ASTO: 所有右键菜单统一 Q 弹动画。
+   插件注入的 react-contextmenu 常驻 DOM、靠 --visible 类切换显示；
+   动画必须限定在 visible 状态，否则切换工作区重渲染时所有隐藏菜单
+   都会因 animation 重放（opacity 0→1）而闪现一遍。 */
+@keyframes astoAnyContextMenuPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.98) translateY(5px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+:global(.react-contextmenu--visible) {
+    /* 库用 inline opacity:0 隐藏，visible 时必须用 CSS 覆盖显示 */
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform-origin: top left;
+    animation: astoAnyContextMenuPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :global(.react-contextmenu--visible) {
+        animation: none;
+    }
+}
+
+/* ASTO: 搜索框（TurboWarp 查找栏插件）脱离竖排标签栏，横排在积木区顶部。
+   插件把 .sa-find-bar 注入到 tab-list 内，竖排后必须提权脱离并恢复横排。 */
+:global(.sa-find-bar) {
+    position: absolute !important;
+    top: 0;
+    /* 跳过左侧竖排标签栏(3.6rem)与积木分类栏(约 3.8rem)，浮在工作区顶部 */
+    left: 7.4rem;
+    width: calc(100% - 7.4rem) !important;
+    height: 2.6rem !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    padding: 0 0.5rem;
+    /* 高于 Blockly 工作区(z-index 50)，低于菜单/弹窗 */
+    z-index: 60;
 }
 
 .tab {
-    flex-grow: 1;
-    height: 80%;
+    flex-grow: 0 !important; /* 提权：抵御查找栏插件注入的 flex-grow 覆盖 */
+    height: 3.1rem;
     margin-bottom: 0;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
 
-    border-radius: 1rem 1rem 0 0;
+    /* ASTO: 标签按钮改成圆角方形（四角全圆） */
+    border-radius: 0.7rem;
     border: 1px solid $ui-black-transparent;
 
-    padding: 0.125rem 1.25rem 0;
-    font-size: 0.75rem;
+    padding: 0.2rem 0 0.1rem 0.25rem;
+    font-size: 0.68rem;
 
     background-color: $ui-tertiary;
     color: $text-primary-transparent;
 
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
 
@@ -96,23 +164,14 @@
     white-space: nowrap;
 }
 
-[dir="ltr"] .tab {
-    margin-left: -0.5rem;
-}
-
+/* 竖排标签：重置方向性 margin，不再左右重叠 */
+[dir="ltr"] .tab,
 [dir="rtl"] .tab {
-    margin-right: -0.5rem;
-}
-
-[dir="ltr"] .tab:nth-of-type(1) {
     margin-left: 0;
-}
-
-[dir="rtl"] .tab:nth-of-type(1) {
     margin-right: 0;
 }
 
-/* Use z-indices to force left-on-top for tabs */
+/* 竖排时保持顺序层级 */
 .tab:nth-of-type(1) {
     z-index: 3;
 }
@@ -128,30 +187,23 @@
 }
 
 .tab.is-selected {
-    height: 90%;
+    height: 3.4rem;
     color: $looks-secondary;
     background-color: $ui-white;
     z-index: 4; /* Make sure selected is always above */
+    box-shadow: -2px 0 6px $ui-black-transparent;
 }
 
 .tab img {
-    width: 1.375rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
     filter: grayscale(100%);
 }
 
-[dir="ltr"] .tab img {
-    margin-right: 0.125rem;
-}
-
-[dir="rtl"] .tab img {
-    margin-left: 0.125rem;
-}
-
 /* mirror blocks and sound tab icons */
-[dir="rtl"] .tab:nth-of-type(1) img {
-    transform: scaleX(-1);
-}
-
+[dir="rtl"] .tab:nth-of-type(1) img,
 [dir="rtl"] .tab:nth-of-type(3) img {
     transform: scaleX(-1);
 }
@@ -180,7 +232,7 @@
     position: relative;
     flex-grow: 1;
     display: flex;
-    flex-direction: column;
+    flex-direction: row; /* ASTO: 标签栏竖排在左，内容面板在右 */
 }
 
 .tab-panel {
@@ -189,8 +241,27 @@
     display: none;
 }
 
+/* ASTO: 工作区（代码/造型/声音）切换丝滑过渡 */
+@keyframes astoTabPanelIn {
+    0% {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 .tab-panel.is-selected {
     display: flex;
+    animation: astoTabPanelIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tab-panel.is-selected {
+        animation: none;
+    }
 }
 
 .blocks-wrapper {
@@ -245,6 +316,7 @@
 
     border: 1px solid $looks-secondary;
     box-sizing: content-box; /* To match scratch-block vertical toolbox borders */
+    border-radius: 0.4rem 0.4rem 0 0; /* ASTO: 添加扩展按钮加圆角 */
 }
 
 $fade-out-distance: 15px;
@@ -303,6 +375,11 @@ $fade-out-distance: 15px;
 .menu-bar-position {
     position: relative;
     z-index: $z-index-menu-bar;
+}
+
+/* ASTO: 任意菜单展开时提升整个菜单栏，让下拉面板盖住编辑器内弹窗 */
+:global(body.asto-menu-open) .menu-bar-position {
+    z-index: 3000;
 }
 /* Alerts */
 

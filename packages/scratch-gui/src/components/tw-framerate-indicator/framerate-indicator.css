@@ -1,16 +1,98 @@
 @import "../../css/colors.css";
 
-.framerate-container {
+@keyframes astoFpsPanelIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ASTO: 实时 FPS 徽章——放在停止按钮旁 */
+.fps-wrapper {
+    position: relative;
+    /* ASTO: 高于变量/列表监视器(z-index 48)，避免帧率面板被监视器盖住 */
+    z-index: 60;
     display: flex;
     align-items: center;
-    padding: 0.25rem;
+    flex-shrink: 0;
+    margin-left: 0.75rem;
     user-select: none;
 }
 
-.framerate-label {
-    font-size: 0.625rem;
+.fps-badge {
+    min-width: 2.2rem;
+    height: 2rem;
+    padding: 0 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background-color: $ui-white;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px $shadow;
+    font-size: 0.8rem;
     font-weight: bold;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: $control-primary;
-    white-space: nowrap;
+    cursor: default;
+    transition: background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ASTO: hover 统计面板 */
+.panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    margin-left: -7.5rem;
+    transform-origin: top center;
+    width: 15rem;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background-color: $ui-white;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 20px $shadow;
+    z-index: 10;
+    animation: astoFpsPanelIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel-title {
+    font-size: 0.75rem;
+    font-weight: bold;
+    opacity: 0.8;
+    margin-bottom: 0.4rem;
+    text-align: center;
+}
+
+.chart {
+    display: block;
+    width: 100%;
+    height: 3.75rem;
+    background-color: $ui-tertiary;
+    border-radius: 0.4rem;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    font-size: 0.65rem;
+    font-weight: bold;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.interp-label {
+    font-size: 0.6rem;
+    opacity: 0.7;
+    margin-left: 0.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel {
+        animation: none;
+    }
 }

@@ -138,6 +138,13 @@ Blockly.Flyout = function(workspaceOptions) {
   this.scrollTarget = null;
 
   /**
+   * ASTO: 是否已有滚动动画的 RAF 循环在跑，避免连续滚轮重复启动动画。
+   * @type {boolean}
+   * @private
+   */
+  this.scrollAnimating = false;
+
+  /**
    * A recycle bin for blocks.
    * @type {!Array.<!Blockly.Block>}
    * @private
@@ -656,6 +663,11 @@ Blockly.Flyout.prototype.selectCategoryByScrollPosition = function(pos) {
 Blockly.Flyout.prototype.startScrollAnimation = function() {
   this.scrollTime = -1;
   this.scrollStart = this.horizontalLayout_ ? -this.workspace_.scrollX : -this.workspace_.scrollY;
+  // ASTO: 已有动画循环在跑时不重复启动，只更新目标，连续滚动更丝滑省资源。
+  if (this.scrollAnimating) {
+    return;
+  }
+  this.scrollAnimating = true;
   requestAnimationFrame(this.stepScrollAnimation.bind(this));
 };
 
@@ -666,7 +678,8 @@ Blockly.Flyout.prototype.startScrollAnimation = function() {
  * @package
  */
 Blockly.Flyout.prototype.stepScrollAnimation = function(time) {
-  if (!this.scrollTarget) {
+  if (this.scrollTarget === null) {
+    this.scrollAnimating = false;
     return;
   }
   if (this.scrollTime === -1) {
@@ -679,6 +692,7 @@ Blockly.Flyout.prototype.stepScrollAnimation = function(time) {
   if (Math.abs(diff) < 1) {
     this.scrollbar_.set(this.scrollTarget);
     this.scrollTarget = null;
+    this.scrollAnimating = false;
     return;
   }
   this.scrollbar_.set(scrollPos);

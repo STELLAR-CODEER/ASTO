@@ -24,6 +24,8 @@ const CustomProcedures = props => (
         contentLabel={props.intl.formatMessage(messages.myblockModalTitle)}
         onRequestClose={props.onCancel}
         id="customProceduresModal"
+        windowWidth={760}
+        windowHeight={620}
     >
         <Box
             className={styles.workspace}

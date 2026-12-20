@@ -16,6 +16,7 @@ export default async function ({ addon, msg, console }) {
       this.findInput = null;
       this.dropdownOut = null;
       this.dropdown = new Dropdown(this.utils);
+      this.dropdown.onSelect = () => this.closeFind(); // ASTO: 选中结果后收起搜索框
 
       document.addEventListener("keydown", (e) => this.eventKeyDown(e), true);
     }
@@ -25,8 +26,23 @@ export default async function ({ addon, msg, console }) {
     }
 
     createDom(root) {
+      // ASTO: 标签栏左上角的放大镜按钮（点击后展开搜索框到工作区）
+      this.findToggle = document.createElement("button");
+      this.findToggle.className = "sa-find-toggle";
+      this.findToggle.type = "button";
+      this.findToggle.title = msg("find-placeholder");
+      this.findToggle.innerHTML =
+        '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+        '<path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/>' +
+        "</svg>";
+      this.findToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.toggleFind();
+      });
+      root.appendChild(this.findToggle);
+
       this.findBarOuter = document.createElement("div");
-      this.findBarOuter.className = "sa-find-bar";
+      this.findBarOuter.className = "sa-find-bar sa-find-collapsed";
       addon.tab.displayNoneWhileDisabled(this.findBarOuter, { display: "flex" });
       root.appendChild(this.findBarOuter);
 
@@ -57,15 +73,48 @@ export default async function ({ addon, msg, console }) {
       this.findInput.addEventListener("keydown", (e) => this.inputKeyDown(e));
       this.findInput.addEventListener("keyup", () => this.inputChange());
       this.findInput.addEventListener("focusout", () => this.hideDropDown());
+      // ASTO: 点击空白处收起搜索框（点击按钮/输入框/下拉项时不收起）
+      document.addEventListener("mousedown", (e) => {
+        if (!this.findBarOuter.classList.contains("sa-find-open")) return;
+        if (this.findBarOuter.contains(e.target) || this.findToggle.contains(e.target)) return;
+        this.closeFind();
+      }, true);
+    }
+
+    /* ASTO: 放大镜按钮切换搜索框展开/收起 */
+    toggleFind() {
+      if (this.findBarOuter.classList.contains("sa-find-open")) {
+        this.closeFind();
+      } else {
+        this.openFind();
+      }
+    }
+
+    openFind() {
+      if (!this.findBarOuter || this.findBarOuter.hidden) return;
+      this.findBarOuter.classList.remove("sa-find-collapsed");
+      this.findBarOuter.classList.add("sa-find-open");
+      this.findToggle.classList.add("is-active");
+      this.findInput.focus();
+      this.findInput.select();
+    }
+
+    closeFind() {
+      if (!this.findBarOuter) return;
+      this.findBarOuter.classList.remove("sa-find-open");
+      this.findBarOuter.classList.add("sa-find-collapsed");
+      this.findToggle.classList.remove("is-active");
+      this.hideDropDown();
     }
 
     tabChanged() {
       if (!this.findBarOuter) {
         return;
       }
-      const tab = addon.tab.redux.state.scratchGui.editorTab.activeTabIndex;
-      const visible = tab === 0 || tab === 1 || tab === 2;
-      this.findBarOuter.hidden = !visible;
+      // ASTO: 放大镜按钮与查找框在所有工作区始终显示、可点击；切换工作区时收起搜索框
+      this.findBarOuter.hidden = false;
+      if (this.findToggle) this.findToggle.hidden = false;
+      this.closeFind();
     }
 
     inputChange() {
@@ -122,6 +171,7 @@ export default async function ({ addon, msg, console }) {
           this.inputChange();
         } else {
           this.findInput.blur();
+          this.closeFind(); // ASTO: 收起搜索框
         }
         e.preventDefault();
         return;
@@ -135,8 +185,12 @@ export default async function ({ addon, msg, console }) {
 
       if (e.key.toLowerCase() === "f" && ctrlKey && !e.shiftKey) {
         // Ctrl + F (Override default Ctrl+F find)
-        this.findInput.focus();
-        this.findInput.select();
+        if (!this.findBarOuter.classList.contains("sa-find-open")) {
+          this.openFind();
+        } else {
+          this.findInput.focus();
+          this.findInput.select();
+        }
         e.cancelBubble = true;
         e.preventDefault();
         return true;
@@ -410,6 +464,7 @@ export default async function ({ addon, msg, console }) {
       this.el = null;
       this.items = [];
       this.selected = null;
+      this.onSelect = null; // ASTO: 选中结果后回调（收起搜索框）
       this.carousel = new Carousel(this.utils);
     }
 
@@ -568,6 +623,8 @@ export default async function ({ addon, msg, console }) {
         this.utils.scrollBlockIntoView(item.data.labelID);
         this.carousel.remove();
       }
+      // ASTO: 搜索完成（选中结果）后收起搜索框
+      if (this.onSelect) this.onSelect();
     }
 
     getVariableUsesById(id) {

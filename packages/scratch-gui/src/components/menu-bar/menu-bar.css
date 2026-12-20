@@ -42,6 +42,26 @@
     flex-grow: 1;
     gap: 0.5rem;
 }
+
+/* ASTO: 菜单栏对齐方式——只改变菜单按钮组位置，窗口按钮与 LOGO 保持不动 */
+.menu-bar.menu-align-center .main-menu {
+    justify-content: center;
+}
+
+/* ASTO: 菜单栏最右侧纯粗体文本 LOGO */
+.asto-logo {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: inherit;
+    margin: 0 0.6rem;
+    flex: 0 0 auto;
+    align-self: center;
+    user-select: none;
+    white-space: nowrap;
+}
 .inactive {
     opacity: 0;
 }
@@ -108,11 +128,11 @@
 .feedback-button {
     background-color: white;
     color: inherit;
-    height: 34px;
+    height: 22px;
 }
 
 .divider {
-    height: 34px;
+    height: 22px;
 }
 
 .author-info {
@@ -232,4 +252,89 @@
 .menu-item-link {
     color: inherit;
     text-decoration: none;
+}
+
+/*
+    桌面端（无边框窗口）：菜单栏兼做窗口标题栏。
+    —— 整条栏是可拖动区域，中间的空白也能拖；只有真正的交互元素标成 no-drag。
+    —— 顶角跟着窗口圆角走，视觉上和窗口是一体的，不再额外盖一条标题栏。
+*/
+.desktop-shell {
+    -webkit-app-region: drag;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    user-select: none;
+}
+
+.desktop-shell .main-menu > *,
+.desktop-shell .account-info-group,
+.desktop-shell .window-controls {
+    -webkit-app-region: no-drag;
+}
+
+.window-controls {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.window-icon-restore {
+    display: none;
+}
+
+:global(html.asto-maximized) .window-icon-max {
+    display: none;
+}
+
+:global(html.asto-maximized) .window-icon-restore {
+    display: block;
+}
+
+.window-button {
+    width: 44px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.72;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    -webkit-app-region: no-drag;
+    transition: background-color .12s ease, opacity .12s ease;
+}
+
+.window-button:hover {
+    background-color: rgba(0, 0, 0, .18);
+    opacity: 1;
+}
+
+.window-button:active {
+    background-color: rgba(0, 0, 0, .28);
+}
+
+.window-button-close:hover,
+.window-button-close:active {
+    background-color: #e81123;
+    color: #fff;
+    opacity: 1;
+}
+
+/* ASTO: 工具菜单项——矢量图标 + 文字对齐 */
+.toolMenuItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    vertical-align: middle;
+}
+
+.toolMenuItem img {
+    flex: 0 0 auto;
+    opacity: 0.85;
 }

@@ -725,6 +725,15 @@ Blockly.Toolbox.Category.prototype.createDom = function() {
   this.parentHtml_.appendChild(this.item_);
   Blockly.bindEvent_(
       this.item_, 'mouseup', toolbox, toolbox.setSelectedItemFactory(this));
+
+  // ASTO: 按住 Ctrl 划过分类项即切换到该分类（无需点击）。
+  // 用原生 mouseenter（bindEvent_ 不转发该事件），仅在 Ctrl/Meta 且分类变化时才切换。
+  var self = this;
+  this.item_.addEventListener('mouseenter', function(e) {
+    if ((e.ctrlKey || e.metaKey) && toolbox.selectedItem_ !== self) {
+      toolbox.setSelectedItem(self, true);
+    }
+  });
 };
 
 /**

@@ -6,7 +6,6 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
 import LibraryItem from '../../containers/library-item.jsx';
 import Modal from '../../containers/modal.jsx';
-import Divider from '../divider/divider.jsx';
 import Filter from '../filter/filter.jsx';
 import TagButton from '../../containers/tag-button.jsx';
 import Spinner from '../spinner/spinner.jsx';
@@ -260,48 +259,41 @@ class LibraryComponent extends React.Component {
                 contentLabel={this.props.title}
                 id={this.props.id}
                 onRequestClose={this.handleClose}
+                windowWidth={880}
+                windowHeight={640}
             >
-                {(this.props.filterable || this.props.tags) && (
+                <div className={styles.libraryMain}>
+                {this.props.tags && (
                     <div className={styles.filterBar}>
-                        {this.props.filterable && (
-                            <Filter
-                                className={classNames(
-                                    styles.filterBarItem,
-                                    styles.filter
-                                )}
-                                filterQuery={this.state.filterQuery}
-                                inputClassName={styles.filterInput}
-                                placeholderText={this.props.intl.formatMessage(messages.filterPlaceholder)}
-                                onChange={this.handleFilterChange}
-                                onClear={this.handleFilterClear}
-                            />
-                        )}
-                        {this.props.filterable && this.props.tags && (
-                            <Divider className={classNames(styles.filterBarItem, styles.divider)} />
-                        )}
-                        {this.props.tags &&
-                            <div className={styles.tagWrapper}>
-                                {tagListPrefix.concat(this.props.tags).map((tagProps, id) => (
-                                    <TagButton
-                                        active={this.state.selectedTag === tagProps.tag.toLowerCase()}
-                                        className={classNames(
-                                            styles.filterBarItem,
-                                            styles.tagButton,
-                                            tagProps.className
-                                        )}
-                                        key={`tag-button-${id}`}
-                                        onClick={this.handleTagClick}
-                                        {...tagProps}
-                                    />
-                                ))}
-                            </div>
-                        }
+                        <div className={styles.tagWrapper}>
+                            {tagListPrefix.concat(this.props.tags).map((tagProps, id) => (
+                                <TagButton
+                                    active={this.state.selectedTag === tagProps.tag.toLowerCase()}
+                                    className={classNames(
+                                        styles.filterBarItem,
+                                        tagProps.className
+                                    )}
+                                    key={`tag-button-${id}`}
+                                    onClick={this.handleTagClick}
+                                    {...tagProps}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+                <div className={styles.libraryContent}>
+                {this.props.filterable && (
+                    <div className={styles.searchArea}>
+                        <Filter
+                            filterQuery={this.state.filterQuery}
+                            placeholderText={this.props.intl.formatMessage(messages.filterPlaceholder)}
+                            onChange={this.handleFilterChange}
+                            onClear={this.handleFilterClear}
+                        />
                     </div>
                 )}
                 <div
-                    className={classNames(styles.libraryScrollGrid, {
-                        [styles.withFilterBar]: this.props.filterable || this.props.tags
-                    })}
+                    className={styles.libraryScrollGrid}
                     ref={this.setFilteredDataRef}
                 >
                     {filteredData && this.getFilteredData().map((dataItem, index) => (
@@ -359,6 +351,8 @@ class LibraryComponent extends React.Component {
                             />
                         </div>
                     )}
+                </div>
+                </div>
                 </div>
             </Modal>
         );

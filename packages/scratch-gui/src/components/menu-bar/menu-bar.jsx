@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import {connect} from 'react-redux';
+import {ALIGN_CENTER} from '../../reducers/menu-align.js';
 import {compose} from 'redux';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import PropTypes from 'prop-types';
@@ -27,6 +28,9 @@ import DeletionRestorer from '../../containers/deletion-restorer.jsx';
 import TurboMode from '../../containers/turbo-mode.jsx';
 import MenuBarHOC from '../../containers/menu-bar-hoc.jsx';
 import SettingsMenu from './settings-menu.jsx';
+import AstoMusicBox from '../asto-music-box/asto-music-box.jsx';
+import AstoCollabWindow from '../asto-collab/asto-collab-window.jsx';
+import {emit as busEmit} from '../../lib/asto-tools-bus';
 
 import FramerateChanger from '../../containers/tw-framerate-changer.jsx';
 import ChangeUsername from '../../containers/tw-change-username.jsx';
@@ -72,6 +76,9 @@ import {
     openModeMenu,
     closeModeMenu,
     modeMenuOpen,
+    openToolsMenu,
+    closeToolsMenu,
+    toolsMenuOpen,
     settingsMenuOpen,
     openSettingsMenu,
     closeSettingsMenu,
@@ -93,6 +100,9 @@ import dropdownCaret from './dropdown-caret.svg';
 import aboutIcon from './icon--about.svg';
 import fileIcon from './icon--file.svg';
 import editIcon from './icon--edit.svg';
+import toolsIcon from './icon--tools.svg';
+import collabIcon from './icon--collab.svg';
+import musicboxIcon from './icon--musicbox.svg';
 import addonsIcon from './addons.svg';
 import errorIcon from './tw-error.svg';
 import advancedIcon from './tw-advanced.svg';
@@ -220,6 +230,8 @@ class MenuBar extends React.Component {
             'handleClickSaveAsCopy',
             'handleClickPackager',
             'handleClickDesktopSettings',
+            'handleClickCollab',
+            'handleClickMusicBox',
             'handleClickRestorePoints',
             'handleClickSeeCommunity',
             'handleClickShare',
@@ -274,6 +286,16 @@ class MenuBar extends React.Component {
     handleClickDesktopSettings () {
         this.props.onClickDesktopSettings();
         this.props.onRequestCloseSettings();
+    }
+    /** ASTO: 实时协作——打开自研协作窗口（不加载拓展） */
+    handleClickCollab () {
+        this.props.onRequestCloseTools && this.props.onRequestCloseTools();
+        busEmit('collab:open');
+    }
+    /** ASTO: 音乐盒——展开胶囊面板 */
+    handleClickMusicBox () {
+        this.props.onRequestCloseTools && this.props.onRequestCloseTools();
+        busEmit('music:panel', {open: true});
     }
     handleClickRestorePoints () {
         this.props.onClickRestorePoints();
@@ -440,6 +462,9 @@ class MenuBar extends React.Component {
         };
     }
     render () {
+        // 桌面端（无边框窗口）里，菜单栏同时充当窗口标题栏：空白处可拖动窗口，
+        // 右边多出一组窗口按钮。网页版没有 window.astoShell，行为和原来完全一致。
+        const shell = (typeof window !== 'undefined' && window.astoShell) || null;
         const saveNowMessage = (
             <FormattedMessage
                 defaultMessage="Save now"
@@ -487,7 +512,9 @@ class MenuBar extends React.Component {
             <Box
                 className={classNames(
                     this.props.className,
-                    styles.menuBar
+                    styles.menuBar,
+                    shell && styles.desktopShell,
+                    this.props.menuAlign === ALIGN_CENTER && styles.menuAlignCenter
                 )}
             >
                 <div className={styles.mainMenu}>
@@ -885,6 +912,53 @@ class MenuBar extends React.Component {
                             </MenuLabel>
                         )}
 
+                        {/* ASTO: 工具菜单 */}
+                        <MenuLabel
+                            open={this.props.toolsMenuOpen}
+                            onOpen={this.props.onClickTools}
+                            onClose={this.props.onRequestCloseTools}
+                        >
+                            <img
+                                src={toolsIcon}
+                                draggable={false}
+                                width={20}
+                                height={20}
+                            />
+                            <span className={styles.collapsibleLabel}>
+                                <FormattedMessage
+                                    defaultMessage="工具"
+                                    description="Tools menu in the menu bar"
+                                    id="asto.menuBar.toolsMenu"
+                                />
+                            </span>
+                            <img
+                                src={dropdownCaret}
+                                draggable={false}
+                                width={8}
+                                height={5}
+                            />
+                            <MenuBarMenu
+                                className={classNames(styles.menuBarMenu)}
+                                open={this.props.toolsMenuOpen}
+                                place={this.props.isRtl ? 'left' : 'right'}
+                            >
+                                <MenuSection>
+                                    <MenuItem onClick={this.handleClickCollab} isRtl={this.props.isRtl}>
+                                        <span className={styles.toolMenuItem}>
+                                            <img src={collabIcon} draggable={false} width={18} height={18} />
+                                            <span>实时协作</span>
+                                        </span>
+                                    </MenuItem>
+                                    <MenuItem onClick={this.handleClickMusicBox} isRtl={this.props.isRtl}>
+                                        <span className={styles.toolMenuItem}>
+                                            <img src={musicboxIcon} draggable={false} width={18} height={18} />
+                                            <span>音乐盒</span>
+                                        </span>
+                                    </MenuItem>
+                                </MenuSection>
+                            </MenuBarMenu>
+                        </MenuLabel>
+
                         {this.props.onClickAddonSettings && (
                             <div
                                 className={classNames(styles.menuBarItem, styles.hoverable)}
@@ -1018,6 +1092,12 @@ class MenuBar extends React.Component {
                             href="https://scratch.mit.edu/users/GarboMuffin/#comments"
                             rel="noopener noreferrer"
                             target="_blank"
+                            onClick={e => {
+                                if (window.astoShell) {
+                                    e.preventDefault();
+                                    window.astoShell.feedback();
+                                }
+                            }}
                         >
                             {/* todo: icon */}
                             <Button className={styles.feedbackButton}>
@@ -1034,6 +1114,11 @@ class MenuBar extends React.Component {
                     </div>
                 </div>
 
+                {/* ASTO: 音乐盒胶囊，位于 ASTO反馈 与 ASTO LOGO 之间 */}
+                <AstoMusicBox />
+                {/* ASTO: 实时协作弹窗（由工具菜单触发） */}
+                <AstoCollabWindow />
+
                 <div className={styles.accountInfoGroup}>
                     <TWSaveStatus
                         showSaveFilePicker={this.props.showSaveFilePicker}
@@ -1041,6 +1126,94 @@ class MenuBar extends React.Component {
                 </div>
 
                 {aboutButton}
+
+                <span className={styles.astoLogo}>ASTO</span>
+
+                {shell && (
+                    <div className={styles.windowControls}>
+                        <button
+                            className={styles.windowButton}
+                            title="最小化"
+                            aria-label="最小化"
+                            onClick={() => shell.minimize()}
+                        >
+                            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                                <path
+                                    d="M2 6h8"
+                                    stroke="currentColor"
+                                    strokeWidth="1.2"
+                                    strokeLinecap="round"
+                                    fill="none"
+                                />
+                            </svg>
+                        </button>
+                        <button
+                            className={styles.windowButton}
+                            title="最大化 / 还原"
+                            aria-label="最大化 / 还原"
+                            onClick={() => shell.toggleMaximize()}
+                        >
+                            <svg
+                                className={styles.windowIconMax}
+                                viewBox="0 0 12 12"
+                                width="10"
+                                height="10"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="2.2"
+                                    y="2.2"
+                                    width="7.6"
+                                    height="7.6"
+                                    rx="1"
+                                    stroke="currentColor"
+                                    strokeWidth="1.1"
+                                    fill="none"
+                                />
+                            </svg>
+                            <svg
+                                className={styles.windowIconRestore}
+                                viewBox="0 0 12 12"
+                                width="10"
+                                height="10"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="1.6"
+                                    y="3.6"
+                                    width="6.4"
+                                    height="6.4"
+                                    rx="1"
+                                    stroke="currentColor"
+                                    strokeWidth="1.1"
+                                    fill="none"
+                                />
+                                <path
+                                    d="M3.8 2.6V2a.8.8 0 0 1 .8-.8h5.2a.8.8 0 0 1 .8.8v5.2a.8.8 0 0 1-.8.8h-.6"
+                                    stroke="currentColor"
+                                    strokeWidth="1.1"
+                                    fill="none"
+                                />
+                            </svg>
+                        </button>
+                        <button
+                            className={classNames(styles.windowButton, styles.windowButtonClose)}
+                            title="关闭"
+                            aria-label="关闭"
+                            onClick={() => shell.close()}
+                        >
+                            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                                <path
+                                    d="M1 1 L11 11 M11 1 L1 11"
+                                    stroke="currentColor"
+                                    strokeWidth="1.3"
+                                    strokeLinecap="round"
+                                    fill="none"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+                )}
             </Box>
         );
 
@@ -1094,12 +1267,15 @@ MenuBar.propTypes = {
     isTotallyNormal: PropTypes.bool,
     isUpdating: PropTypes.bool,
     locale: PropTypes.string.isRequired,
+    menuAlign: PropTypes.string,
     loginMenuOpen: PropTypes.bool,
     mode1920: PropTypes.bool,
     mode1990: PropTypes.bool,
     mode2020: PropTypes.bool,
     mode220022BC: PropTypes.bool,
     modeMenuOpen: PropTypes.bool,
+    toolsMenuOpen: PropTypes.bool,
+    onCategorySelected: PropTypes.func,
     modeNow: PropTypes.bool,
     onClickAbout: PropTypes.oneOfType([
         PropTypes.func, // button mode: call this callback when the About button is clicked
@@ -1119,6 +1295,7 @@ MenuBar.propTypes = {
     onClickFile: PropTypes.func,
     onClickLogin: PropTypes.func,
     onClickMode: PropTypes.func,
+    onClickTools: PropTypes.func,
     onClickNew: PropTypes.func,
     onClickNewWindow: PropTypes.func,
     onClickRemix: PropTypes.func,
@@ -1136,6 +1313,7 @@ MenuBar.propTypes = {
     onRequestCloseFile: PropTypes.func,
     onRequestCloseLogin: PropTypes.func,
     onRequestCloseMode: PropTypes.func,
+    onRequestCloseTools: PropTypes.func,
     onRequestCloseSettings: PropTypes.func,
     onRequestOpenAbout: PropTypes.func,
     onSeeCommunity: PropTypes.func,
@@ -1179,8 +1357,10 @@ const mapStateToProps = (state, ownProps) => {
         isUpdating: getIsUpdating(loadingState),
         isShowingProject: getIsShowingProject(loadingState),
         locale: state.locales.locale,
+        menuAlign: state.scratchGui.menuAlign.align,
         loginMenuOpen: loginMenuOpen(state),
         modeMenuOpen: modeMenuOpen(state),
+        toolsMenuOpen: toolsMenuOpen(state),
         projectTitle: state.scratchGui.projectTitle,
         sessionExists: state.session && typeof state.session.session !== 'undefined',
         settingsMenuOpen: settingsMenuOpen(state),
@@ -1212,6 +1392,8 @@ const mapDispatchToProps = dispatch => ({
     onRequestCloseLogin: () => dispatch(closeLoginMenu()),
     onClickMode: () => dispatch(openModeMenu()),
     onRequestCloseMode: () => dispatch(closeModeMenu()),
+    onClickTools: () => dispatch(openToolsMenu()),
+    onRequestCloseTools: () => dispatch(closeToolsMenu()),
     onRequestOpenAbout: () => dispatch(openAboutMenu()),
     onRequestCloseAbout: () => dispatch(closeAboutMenu()),
     onClickRestorePoints: () => dispatch(openRestorePointModal()),

@@ -3,6 +3,7 @@ import {connect} from 'react-redux';
 import PropTypes from 'prop-types';
 import log from './log';
 import {getIsShowingProject} from '../reducers/project-state';
+import {openAstoWindow} from '../reducers/asto-windows';
 
 const PACKAGER_URL = 'https://packager.turbowarp.org';
 const PACKAGER_ORIGIN = PACKAGER_URL;
@@ -22,11 +23,14 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
         }
         handleClickPackager () {
             if (this.props.canOpenPackager) {
-                window.open(`${PACKAGER_URL}/?import_from=${location.origin}`);
+                // ASTO: 不再跳转外部网页，改为在编辑器内打开可拖动窗口（iframe 嵌入本地打包器）
+                if (this.props.onOpenPackagerWindow) this.props.onOpenPackagerWindow();
             }
         }
         handleMessage (e) {
-            if (e.origin !== PACKAGER_ORIGIN) {
+            // ASTO: 本地 iframe 打包器与编辑器同源；外部旧打包器用固定 origin。两者都接受。
+            // 本地打包器是随应用分发的静态文件，只接受来自同源且 p4 协议的消息。
+            if (e.origin !== PACKAGER_ORIGIN && e.origin !== location.origin) {
                 return;
             }
 
@@ -70,6 +74,7 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
             const {
                 /* eslint-disable no-unused-vars */
                 canOpenPackager,
+                onOpenPackagerWindow,
                 /* eslint-enable no-unused-vars */
                 ...props
             } = this.props;
@@ -83,6 +88,7 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
     }
     PackagerIntegrationComponent.propTypes = {
         canOpenPackager: PropTypes.bool,
+        onOpenPackagerWindow: PropTypes.func,
         reduxProjectTitle: PropTypes.string,
         vm: PropTypes.shape({
             saveProjectSb3: PropTypes.func
@@ -93,7 +99,9 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
         reduxProjectTitle: state.scratchGui.projectTitle,
         vm: state.scratchGui.vm
     });
-    const mapDispatchToProps = () => ({});
+    const mapDispatchToProps = dispatch => ({
+        onOpenPackagerWindow: () => dispatch(openAstoWindow('packager'))
+    });
     return connect(
         mapStateToProps,
         mapDispatchToProps

@@ -1,91 +1,65 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
-import {FormattedMessage, defineMessages} from 'react-intl';
+import {FormattedMessage} from 'react-intl';
 import {connect} from 'react-redux';
 
-import check from './check.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import {MenuItem, Submenu} from '../menu/menu.jsx';
-import {ACCENT_BLUE, ACCENT_MAP, ACCENT_PURPLE, ACCENT_RED, ACCENT_RAINBOW, Theme} from '../../lib/themes/index.js';
-import {openAccentMenu, accentMenuOpen, closeSettingsMenu} from '../../reducers/menus.js';
+import {ACCENT_MAP, Theme} from '../../lib/themes/index.js';
+import {ASTO_GROUPS} from '../../lib/themes/accent/astoColors.js';
+import {openAccentMenu, accentMenuOpen} from '../../reducers/menus.js';
 import {setTheme} from '../../reducers/theme.js';
 import {persistTheme} from '../../lib/themes/themePersistance.js';
-import rainbowIcon from './tw-accent-rainbow.svg';
 import styles from './settings-menu.css';
 
-const options = defineMessages({
-    [ACCENT_RED]: {
-        defaultMessage: 'Red',
-        description: 'Name of the red color scheme, used by TurboWarp by default.',
-        id: 'tw.accent.red'
-    },
-    [ACCENT_PURPLE]: {
-        defaultMessage: 'Purple',
-        description: 'Name of the purple color scheme. Matches modern Scratch.',
-        id: 'tw.accent.purple'
-    },
-    [ACCENT_BLUE]: {
-        defaultMessage: 'Blue',
-        description: 'Name of the blue color scheme. Matches Scratch before the high contrast update.',
-        id: 'tw.accent.blue'
-    },
-    [ACCENT_RAINBOW]: {
-        defaultMessage: 'Rainbow',
-        description: 'Name of color scheme that uses a rainbow.',
-        id: 'tw.accent.rainbow'
-    }
-});
+/**
+ * ASTO: 单个主题色的圆形色块。
+ * 纯色用 looks-secondary，渐变/徽章用 menu-bar-background-image（与 ColorIcon 一致）。
+ */
+const ColorSwatch = ({entry, isSelected, onClick, onCtrlEnter}) => {
+    const accent = ACCENT_MAP[entry.id];
+    return (
+        <button
+            className={classNames(styles.swatch, {[styles.swatchSelected]: isSelected})}
+            title={entry.name}
+            onClick={onClick}
+            onMouseEnter={onCtrlEnter}
+        >
+            <span
+                className={styles.swatchDot}
+                style={{
+                    backgroundColor: accent.guiColors['looks-secondary'],
+                    backgroundImage: accent.guiColors['menu-bar-background-image']
+                }}
+            />
+            <span className={styles.swatchName}>{entry.name}</span>
+        </button>
+    );
+};
 
-const icons = {
-    [ACCENT_RAINBOW]: rainbowIcon
+ColorSwatch.propTypes = {
+    entry: PropTypes.shape({
+        id: PropTypes.string,
+        name: PropTypes.string
+    }).isRequired,
+    isSelected: PropTypes.bool,
+    onClick: PropTypes.func,
+    onCtrlEnter: PropTypes.func
 };
 
 const ColorIcon = props => (
-    icons[props.id] ? (
-        <img
-            className={styles.accentIconOuter}
-            src={icons[props.id]}
-            draggable={false}
-            // Image is decorative
-            alt=""
-        />
-    ) : (
-        <div
-            className={styles.accentIconOuter}
-            style={{
-                // menu-bar-background is var(...), don't want to evaluate with the current values
-                backgroundColor: ACCENT_MAP[props.id].guiColors['looks-secondary'],
-                backgroundImage: ACCENT_MAP[props.id].guiColors['menu-bar-background-image']
-            }}
-        />
-    )
+    <div
+        className={styles.accentIconOuter}
+        style={{
+            backgroundColor: ACCENT_MAP[props.id].guiColors['looks-secondary'],
+            backgroundImage: ACCENT_MAP[props.id].guiColors['menu-bar-background-image']
+        }}
+    />
 );
 
 ColorIcon.propTypes = {
     id: PropTypes.string
-};
-
-const AccentMenuItem = props => (
-    <MenuItem onClick={props.onClick}>
-        <div className={styles.option}>
-            <img
-                className={classNames(styles.check, {[styles.selected]: props.isSelected})}
-                width={15}
-                height={12}
-                src={check}
-                draggable={false}
-            />
-            <ColorIcon id={props.id} />
-            <FormattedMessage {...options[props.id]} />
-        </div>
-    </MenuItem>
-);
-
-AccentMenuItem.propTypes = {
-    id: PropTypes.string,
-    isSelected: PropTypes.bool,
-    onClick: PropTypes.func
 };
 
 const AccentThemeMenu = ({
@@ -94,17 +68,25 @@ const AccentThemeMenu = ({
     onChangeTheme,
     onOpen,
     theme
-}) => (
+}) => {
+    // ASTO: 按住 Ctrl 划过色块即可快速应用主题色（面板保持打开，不关闭）
+    const handleCtrlEnter = entry => e => {
+        if (e.ctrlKey || e.metaKey) {
+            onChangeTheme(theme.set('accent', entry.id), true);
+        }
+    };
+    return (
     <MenuItem expanded={isOpen}>
         <div
             className={styles.option}
             onClick={onOpen}
+            onMouseEnter={onOpen}
         >
             <ColorIcon id={theme.accent} />
             <span className={styles.submenuLabel}>
                 <FormattedMessage
                     defaultMessage="Accent"
-                    description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
+                    description="Label for menu to choose accent color"
                     id="tw.menuBar.accent"
                 />
             </span>
@@ -114,19 +96,37 @@ const AccentThemeMenu = ({
                 draggable={false}
             />
         </div>
-        <Submenu place={isRtl ? 'left' : 'right'}>
-            {Object.keys(options).map(item => (
-                <AccentMenuItem
-                    key={item}
-                    id={item}
-                    isSelected={theme.accent === item}
-                    // eslint-disable-next-line react/jsx-no-bind
-                    onClick={() => onChangeTheme(theme.set('accent', item))}
-                />
-            ))}
+        <Submenu
+            className={styles.colorSubmenu}
+            place={isRtl ? 'left' : 'right'}
+        >
+            <div className={styles.colorPanel}>
+                {ASTO_GROUPS.map(group => (
+                    <div
+                        className={styles.colorGroup}
+                        key={group.name}
+                    >
+                        <div className={styles.groupTitle}>{group.name}</div>
+                        <div className={styles.swatchGrid}>
+                            {group.colors.map(entry => (
+                                <ColorSwatch
+                                    key={entry.id}
+                                    entry={entry}
+                                    isSelected={theme.accent === entry.id}
+                                    // eslint-disable-next-line react/jsx-no-bind
+                                    onClick={() => onChangeTheme(theme.set('accent', entry.id))}
+                                    // eslint-disable-next-line react/jsx-no-bind
+                                    onCtrlEnter={handleCtrlEnter(entry)}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
         </Submenu>
     </MenuItem>
-);
+    );
+};
 
 AccentThemeMenu.propTypes = {
     isOpen: PropTypes.bool,
@@ -143,9 +143,9 @@ const mapStateToProps = state => ({
 });
 
 const mapDispatchToProps = dispatch => ({
+    // ASTO: 选色后不关闭面板，方便连续对比/切换主题色。
     onChangeTheme: theme => {
         dispatch(setTheme(theme));
-        dispatch(closeSettingsMenu());
         persistTheme(theme);
     },
     onOpen: () => dispatch(openAccentMenu())

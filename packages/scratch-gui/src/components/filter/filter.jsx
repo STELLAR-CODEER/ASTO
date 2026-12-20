@@ -55,6 +55,7 @@ FilterComponent.propTypes = {
     placeholderText: PropTypes.string
 };
 FilterComponent.defaultProps = {
-    placeholderText: 'Search'
+    placeholderText: 'Search',
+    filterQuery: ''
 };
 export default FilterComponent;

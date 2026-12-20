@@ -4,6 +4,7 @@ import * as accentPurple from './accent/purple';
 import * as accentBlue from './accent/blue';
 import * as accentRed from './accent/red';
 import * as accentRainbow from './accent/rainbow';
+import {ASTO_ACCENTS, ASTO_DEFAULT} from './accent/astoColors';
 
 import * as guiLight from './gui/light';
 import * as guiDark from './gui/dark';
@@ -20,9 +21,12 @@ const ACCENT_MAP = {
     [ACCENT_PURPLE]: accentPurple,
     [ACCENT_BLUE]: accentBlue,
     [ACCENT_RED]: accentRed,
-    [ACCENT_RAINBOW]: accentRainbow
+    [ACCENT_RAINBOW]: accentRainbow,
+    // ASTO: 几十种主题色（纯色/渐变/徽章）
+    ...ASTO_ACCENTS
 };
-const ACCENT_DEFAULT = ACCENT_RED;
+// ASTO: 默认主题色为红色
+const ACCENT_DEFAULT = ASTO_DEFAULT;
 
 const GUI_LIGHT = 'light';
 const GUI_DARK = 'dark';
@@ -151,6 +155,7 @@ export {
     ACCENT_BLUE,
     ACCENT_RAINBOW,
     ACCENT_MAP,
+    ACCENT_DEFAULT,
 
     GUI_LIGHT,
     GUI_DARK,

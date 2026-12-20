@@ -7,8 +7,10 @@ import log from '../lib/log';
 import sharedMessages from './shared-messages';
 import {setFileHandle, setProjectError} from '../reducers/tw';
 import {getShowOpenFilePicker} from './tw-file-system-access';
+import {canLoadLocalProject as collabCanLoadLocal} from './asto-collab-bridge';
 
 import {
+    LoadingState,
     LoadingStates,
     getIsLoadingUpload,
     getIsShowingWithoutId,
@@ -46,6 +48,11 @@ const waitForPaint = () => new Promise(resolve => {
  *     <WrappedComponent />
  * </SBFileUploaderHOC>
  */
+/* ASTO: 桌面端/编辑器启动后默认打开的作品。文件随构建产物一起发布，
+   走同源地址，避免浏览器直接读本地磁盘的限制。 */
+const ASTO_DEFAULT_PROJECT_URL = '/asto-default-project.sb3';
+let astoDefaultProjectStarted = false;
+
 const SBFileUploaderHOC = function (WrappedComponent) {
     class SBFileUploaderComponent extends React.Component {
         constructor (props) {
@@ -56,14 +63,21 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 'handleFinishedLoadingUpload',
                 'handleStartSelectingFileUpload',
                 'handleChange',
+                'loadDefaultProject',
                 'onload',
                 'onerror',
                 'removeFileObjects'
             ]);
             // tw: We have multiple instances of this HOC alive at a time. This flag fixes issues that arise from that.
             this.expectingFileUploadFinish = false;
+            this.waitForDefaultProject = true;
+        }
+        componentDidMount () {
+            this.loadDefaultProject();
         }
         componentDidUpdate (prevProps) {
+            // 默认项目还在加载中时，等状态进入可上传阶段再接管
+            if (this.waitForDefaultProject) this.loadDefaultProject();
             if (this.props.isLoadingUpload && !prevProps.isLoadingUpload && this.expectingFileUploadFinish) {
                 this.handleFinishedLoadingUpload(); // cue step 5 below
             }
@@ -71,8 +85,40 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         componentWillUnmount () {
             this.removeFileObjects();
         }
+        /** ASTO: 启动后自动加载默认作品，复用原有上传流程，保证 loading 状态/标题一致 */
+        loadDefaultProject () {
+            if (astoDefaultProjectStarted || !this.waitForDefaultProject) return;
+            const state = this.props.loadingState;
+            // 等编辑器自带的默认项目加载完再接管，避免和 NOT_LOADED 阶段的加载竞争
+            if (state !== LoadingState.SHOWING_WITHOUT_ID) return;
+            this.waitForDefaultProject = false;
+            astoDefaultProjectStarted = true;
+            // 记下此刻的状态：请求上传要用这个状态，不能用 fetch 之后的最新状态
+            const loadingState = state;
+            fetch(ASTO_DEFAULT_PROJECT_URL)
+                .then(response => {
+                    if (!response.ok) throw new Error(`默认作品加载失败: ${response.status}`);
+                    return response.arrayBuffer();
+                })
+                .then(data => {
+                    this.defaultProjectData = data;
+                    this.expectingFileUploadFinish = true;
+                    this.props.requestProjectUpload(loadingState);
+                })
+                .catch(error => {
+                    astoDefaultProjectStarted = false;
+                    log.error(error);
+                });
+        }
+
         // step 1: this is where the upload process begins
         handleStartSelectingFileUpload () {
+            // ASTO: 协作成员端禁止加载自己的作品
+            if (!collabCanLoadLocal()) {
+                // eslint-disable-next-line no-alert
+                alert('协作中不能加载自己的作品，作品由房主同步');
+                return;
+            }
             this.expectingFileUploadFinish = true;
             this.createFileObjects(); // go to step 2
         }
@@ -185,6 +231,31 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // that project data has finished "uploading" into the browser
         handleFinishedLoadingUpload () {
             this.expectingFileUploadFinish = false;
+            // ASTO: 默认作品已提前取到 ArrayBuffer，直接走与 onload 相同的加载流程
+            if (this.defaultProjectData) {
+                const data = this.defaultProjectData;
+                this.defaultProjectData = null;
+                this.props.onLoadingStarted();
+                waitForPaint()
+                    .then(() => {
+                        this.props.vm.quit();
+                        return this.props.vm.loadProject(data);
+                    })
+                    .then(() => {
+                        this.props.vm.renderer.draw();
+                    })
+                    .catch(error => {
+                        log.error(error);
+                        this.props.onLoadingFailed(error);
+                    })
+                    .then(() => {
+                        this.props.onLoadingFinished(this.props.loadingState, true);
+                        // TitledHOC 会在状态回到 SHOWING_WITHOUT_ID 时重置标题，
+                        // 放到下一拍再写，确保标题栏显示作品名。
+                        setTimeout(() => this.props.onSetProjectTitle('作品'), 0);
+                    });
+                return;
+            }
             if (this.fileToUpload && this.fileReader) {
                 this.props.onLoadingStarted();
                 // begin to read data from the file. When finished,

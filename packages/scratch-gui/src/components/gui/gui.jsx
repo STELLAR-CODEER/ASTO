@@ -1,7 +1,8 @@
 import classNames from 'classnames';
 import omit from 'lodash.omit';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, {useEffect} from 'react';
+import {hideMenu as hideReactContextMenu} from 'react-contextmenu';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import {connect} from 'react-redux';
 import MediaQuery from 'react-responsive';
@@ -16,6 +17,13 @@ import SoundTab from '../../containers/sound-tab.jsx';
 import StageWrapper from '../../containers/stage-wrapper.jsx';
 import Loader from '../loader/loader.jsx';
 import Box from '../box/box.jsx';
+import AstoWindow from '../asto-window/asto-window.jsx';
+import AstoMinimizedTabs from '../asto-window/asto-minimized-tabs.jsx';
+import AstoCollabChat, {AstoCollabChatButton} from '../asto-collab/asto-collab-chat.jsx';
+import AstoCollabAisle from '../asto-collab/asto-collab-aisle.jsx';
+import AstoCollabBridge from '../asto-collab/asto-collab-bridge.jsx';
+import AstoMusicSpectrum from '../asto-music-box/asto-music-spectrum.jsx';
+import {closeAstoWindow} from '../../reducers/asto-windows';
 import MenuBar from '../menu-bar/menu-bar.jsx';
 import CostumeLibrary from '../../containers/costume-library.jsx';
 import BackdropLibrary from '../../containers/backdrop-library.jsx';
@@ -158,9 +166,45 @@ const GUIComponent = props => {
         fontsModalVisible,
         unknownPlatformModalVisible,
         invalidProjectModalVisible,
+        astoWindows,
         vm,
         ...componentProps
     } = omit(props, 'dispatch');
+    const dispatch = props.dispatch;
+
+    // ASTO: 点击空白处关闭所有右键菜单（含 react-contextmenu 与 Blockly 菜单）。
+    // 库自带的 handleOutsideClick 在工作区点击时被 Blockly stopPropagation 拦截，此处用捕获阶段兜底。
+    useEffect(() => {
+        const onOutsideDown = e => {
+            if (e.button !== 0) return; // 右键由各菜单自己处理
+            const menu = e.target.closest && e.target.closest('nav.react-contextmenu');
+            if (!menu) hideReactContextMenu();
+        };
+        document.addEventListener('mousedown', onOutsideDown, true);
+        return () => document.removeEventListener('mousedown', onOutsideDown, true);
+    }, []);
+
+    // ASTO: 舞台尺寸切换后补一次 Blockly 重排，修复积木区右侧空白。
+    // 舞台列宽有 300ms 过渡动画，Scratch 自身在动画起始（中间态）算了一次 resize，
+    // 动画结束后 svg 宽度停留在旧值、容器已变宽，右侧露出大片空白。
+    // 这里在动画结束后再派发一次 resize，让 Blockly 按最终宽度填满。
+    const stageSizeResizeTimerRef = React.useRef(null);
+    const stageSizeFirstRef = React.useRef(true);
+    useEffect(() => {
+        if (stageSizeFirstRef.current) {
+            stageSizeFirstRef.current = false;
+            return undefined;
+        }
+        if (stageSizeResizeTimerRef.current) clearTimeout(stageSizeResizeTimerRef.current);
+        stageSizeResizeTimerRef.current = setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+            stageSizeResizeTimerRef.current = null;
+        }, 340);
+        return () => {
+            if (stageSizeResizeTimerRef.current) clearTimeout(stageSizeResizeTimerRef.current);
+        };
+    }, [stageSizeMode]);
+
     if (children) {
         return <Box {...componentProps}>{children}</Box>;
     }
@@ -174,6 +218,11 @@ const GUIComponent = props => {
         tabSelected: classNames(tabStyles.reactTabsTabSelected, styles.isSelected)
     };
 
+    // ASTO: 按住 Ctrl 划过侧边标签即切换到对应工作区（无需点击）
+    const handleTabCtrlHover = index => event => {
+        if (event.ctrlKey || event.metaKey) onActivateTab(index);
+    };
+
     const unconstrainedWidth = (
         UNCONSTRAINED_NON_STAGE_WIDTH +
         FIXED_WIDTH +
@@ -182,8 +231,45 @@ const GUIComponent = props => {
     return (<MediaQuery minWidth={unconstrainedWidth}>{isUnconstrained => {
         const stageSize = resolveStageSize(stageSizeMode, isUnconstrained);
 
+        // ASTO: 打包器 / 插件设置以编辑器内可拖动窗口打开（iframe 嵌入本地页面）
+        const closePackager = () => dispatch && dispatch(closeAstoWindow('packager'));
+        const closeAddons = () => dispatch && dispatch(closeAstoWindow('addons'));
+        const astoIframeWindows = (
+            <React.Fragment>
+                {astoWindows && astoWindows.packager ? (
+                    <AstoWindow
+                        title="打包器"
+                        onRequestClose={closePackager}
+                        initialWidth={920}
+                        initialHeight={720}
+                    >
+                        <iframe
+                            title="打包器"
+                            src={`${basePath}packager.html?import_from=${encodeURIComponent(location.origin)}`}
+                            style={{flex: 1, width: '100%', border: 0}}
+                        />
+                    </AstoWindow>
+                ) : null}
+                {astoWindows && astoWindows.addons ? (
+                    <AstoWindow
+                        title="插件设置"
+                        onRequestClose={closeAddons}
+                        initialWidth={900}
+                        initialHeight={700}
+                    >
+                        <iframe
+                            title="插件设置"
+                            src={`${basePath}addons.html${astoWindows.addonsHash ? `#${astoWindows.addonsHash}` : ''}`}
+                            style={{flex: 1, width: '100%', border: 0}}
+                        />
+                    </AstoWindow>
+                ) : null}
+            </React.Fragment>
+        );
+
         const alwaysEnabledModals = (
             <React.Fragment>
+                {astoIframeWindows}
                 <TWSecurityManager securityManager={securityManager} />
                 <TWRestorePointManager />
                 {usernameModalVisible && <TWUsernameModal />}
@@ -328,6 +414,7 @@ const GUIComponent = props => {
                 <Box className={styles.bodyWrapper}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
+                            <AstoMusicSpectrum />
                             <Tabs
                                 forceRenderTabPanel
                                 className={tabClassNames.tabs}
@@ -337,7 +424,10 @@ const GUIComponent = props => {
                                 onSelect={onActivateTab}
                             >
                                 <TabList className={tabClassNames.tabList}>
-                                    <Tab className={tabClassNames.tab}>
+                                    <Tab
+                                        className={tabClassNames.tab}
+                                        onMouseEnter={handleTabCtrlHover(0)}
+                                    >
                                         <img
                                             draggable={false}
                                             src={codeIcon()}
@@ -351,6 +441,7 @@ const GUIComponent = props => {
                                     <Tab
                                         className={tabClassNames.tab}
                                         onClick={onActivateCostumesTab}
+                                        onMouseEnter={handleTabCtrlHover(1)}
                                     >
                                         <img
                                             draggable={false}
@@ -373,6 +464,7 @@ const GUIComponent = props => {
                                     <Tab
                                         className={tabClassNames.tab}
                                         onClick={onActivateSoundsTab}
+                                        onMouseEnter={handleTabCtrlHover(2)}
                                     >
                                         <img
                                             draggable={false}
@@ -384,6 +476,10 @@ const GUIComponent = props => {
                                             id="gui.gui.soundsTab"
                                         />
                                     </Tab>
+                                    {/* ASTO: 最小化弹窗收进左侧标签栏 */}
+                                    <AstoMinimizedTabs />
+                                    {/* ASTO: 协作消息按钮（仅协作中显示） */}
+                                    <AstoCollabChatButton />
                                 </TabList>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
@@ -450,12 +546,22 @@ const GUIComponent = props => {
                     </Box>
                 </Box>
                 <DragLayer />
+                {/* ASTO: 实时协作桥接 / 聊天 / 灵动岛 */}
+                <AstoCollabBridge />
+                <AstoCollabChat />
+                <AstoCollabAisle />
             </Box>
         );
     }}</MediaQuery>);
 };
 
 GUIComponent.propTypes = {
+    astoWindows: PropTypes.shape({
+        packager: PropTypes.bool,
+        addons: PropTypes.bool,
+        addonsHash: PropTypes.string
+    }),
+    dispatch: PropTypes.func,
     accountNavOpen: PropTypes.bool,
     activeTabIndex: PropTypes.number,
     authorId: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]), // can be false
@@ -567,6 +673,7 @@ GUIComponent.defaultProps = {
 };
 
 const mapStateToProps = state => ({
+    astoWindows: state.scratchGui.astoWindows,
     customStageSize: state.scratchGui.customStageSize,
     isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
     // This is the button's mode, as opposed to the actual current state

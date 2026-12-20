@@ -42,7 +42,7 @@ button::-moz-focus-inner {
 }
 
 .main-button {
-    border-radius: 100%;
+    border-radius: 30%; /* ASTO: 圆润方形（squircle） */
     width: $main-button-size;
     height: $main-button-size;
     box-shadow: 0 0 0 4px $looks-transparent;
@@ -73,8 +73,9 @@ button::-moz-focus-inner {
     overflow-y: hidden;
 
     background: $looks-secondary-dark;
-    border-top-left-radius: $more-button-size;
-    border-top-right-radius: $more-button-size;
+    /* ASTO: 弹出工具条顶部改为圆角方形（不再胶囊半圆） */
+    border-top-left-radius: 0.7rem;
+    border-top-right-radius: 0.7rem;
     width: $more-button-size;
     margin-left: calc(($main-button-size - $more-button-size) / 2);
     margin-right: calc(($main-button-size - $more-button-size) / 2);
@@ -107,9 +108,9 @@ button::-moz-focus-inner {
     display: none; /* This property does not animate */
 }
 
-.more-buttons:first-child { /* Round off top button */
-    border-top-right-radius: $more-button-size;
-    border-top-left-radius: $more-button-size;
+.more-buttons:first-child { /* ASTO: 顶部按钮圆角方形 */
+    border-top-right-radius: 0.7rem;
+    border-top-left-radius: 0.7rem;
 }
 
 .more-button {
@@ -152,12 +153,25 @@ button::-moz-focus-inner {
     background-color: $data-primary !important;
 }
 
+/* ASTO: 提示气泡加大圆角 + 丝滑弹出动画 */
+@keyframes astoTooltipIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
 .tooltip {
     border: 1px solid hsla(0, 0%, 0%, .1) !important;
-    border-radius: $form-radius !important;
+    border-radius: 0.6rem !important; /* ASTO: 提示气泡圆角加大 */
     box-shadow: 0 0 .5rem hsla(0, 0%, 0%, .25) !important;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
     z-index: $z-index-tooltip !important;
+    animation: astoTooltipIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 $arrow-size: 0.5rem;

@@ -88,3 +88,132 @@
 .open-link {
     margin-left: 0.5rem;
 }
+
+/* ASTO: 主题色色板面板（图2 那种多组圆形色块）——随界面大小自适应，避免溢出 */
+.colorSubmenu > ul {
+    /* 基础宽度随视口缩放，永远不超出可视区（留出右侧展开空间） */
+    width: min(46rem, calc(100vw - 24rem));
+    min-width: 14rem;
+    max-width: calc(100vw - 2rem);
+    /* 高度超过可视区时内部滚动，不再撑破窗口 */
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.6rem 0.8rem 0.8rem;
+}
+
+/* 窗口较窄时缩小色块，保证一行排得下、不横向溢出 */
+@media (max-width: 1100px) {
+    .colorSubmenu > ul {
+        width: min(36rem, calc(100vw - 18rem));
+    }
+}
+@media (max-width: 800px) {
+    .colorSubmenu > ul {
+        width: min(28rem, calc(100vw - 14rem));
+    }
+}
+
+.colorPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.colorGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.groupTitle {
+    text-align: center;
+    font-size: 0.7rem;
+    opacity: 0.75;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid $ui-black-transparent;
+}
+
+.swatchGrid {
+    display: grid;
+    /* 每列最小 3.4rem，自动按面板宽度铺满并换行，不溢出 */
+    grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
+    gap: 0.5rem 0.2rem;
+    justify-content: start;
+}
+
+.swatch {
+    width: 100%;
+    max-width: 3.6rem;
+    justify-self: center;
+    padding: 0.2rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    border: 0;
+    background: transparent;
+    color: $menu-bar-foreground;
+    cursor: pointer;
+    border-radius: 0.4rem;
+}
+
+.swatch:hover {
+    background-color: $ui-black-transparent;
+}
+
+.swatchDot {
+    display: block;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 100%;
+    border: 3px solid $menu-bar-foreground;
+    box-sizing: border-box;
+    background-size: cover;
+}
+
+.swatchSelected .swatchDot {
+    box-shadow: 0 0 0 2px $looks-secondary, 0 0 0 4px $menu-bar-background;
+}
+
+.swatchName {
+    font-size: 0.58rem;
+    white-space: nowrap;
+    max-width: 3.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ASTO: 菜单栏对齐方式图标（圆角块 + 三条横线） */
+.align-icon {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.28rem;
+    border-radius: 0.45rem;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.align-line {
+    display: block;
+    height: 2px;
+    background-color: #ffffff;
+    border-radius: 2px;
+}
+
+.align-line-left {
+    align-self: flex-start;
+    width: 70%;
+}
+.align-line-mid {
+    align-self: center;
+    width: 100%;
+}
+.align-line-right {
+    align-self: flex-end;
+    width: 70%;
+}

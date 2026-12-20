@@ -243,7 +243,7 @@ Blockly.Css.CONTENT = [
     'z-index: 1000;',
     'display: none;',
     'border: 1px solid;',
-    'border-radius: 4px;',
+    'border-radius: 14px;', /* ASTO: 下拉菜单整体大圆角 */
     'box-shadow: 0px 0px 8px 1px ' + Blockly.Colours.dropDownShadow + ';',
     'padding: 4px;',
     '-webkit-user-select: none;',
@@ -832,13 +832,32 @@ Blockly.Css.CONTENT = [
     'pointer-events: none;',
   '}',
 
+  '@keyframes astoContextMenuIn {',
+    '0% { opacity: 0; transform: scale(0.98) translateY(5px); }',
+    '100% { opacity: 1; transform: scale(1) translateY(0); }',
+  '}',
+
   '.blocklyContextMenu {',
-    'border-radius: 4px;',
+    'border-radius: 10px;',
     'max-height: 100%;',
+    'transform-origin: top left;',
+    'animation: astoContextMenuIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;',
+  '}',
+
+  '@media (prefers-reduced-motion: reduce) {',
+    '.blocklyContextMenu { animation: none; }',
   '}',
 
   '.blocklyDropdownMenu {',
     'padding: 0 !important;',
+    /* ASTO: 所有右键/下拉菜单统一弹出动画 */
+    'border-radius: 8px;',
+    'transform-origin: top left;',
+    'animation: astoContextMenuIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;',
+  '}',
+
+  '@media (prefers-reduced-motion: reduce) {',
+    '.blocklyDropdownMenu { animation: none; }',
   '}',
 
   '.blocklyDropDownNumPad {',
@@ -1104,8 +1123,11 @@ Blockly.Css.CONTENT = [
     'font: normal 13px "Helvetica Neue", Helvetica, sans-serif;',
     'font-weight: bold;',
     'list-style: none;',
-    'margin: 0;',
+    /* ASTO: 每个选项都有背景 + 大圆角（不再 hover 才显示） */
+    'margin: 2px 4px;',
     'min-height: 24px;',
+    'background-color: rgba(255, 255, 255, 0.14);',
+    'border-radius: 10px;',
      /* 28px on the left for icon or checkbox; 7em on the right for shortcut. */
     'padding: 4px 7em 4px 28px;',
     'white-space: nowrap;',
@@ -1324,9 +1346,13 @@ Blockly.Css.CONTENT = [
   '}',
 
   '.scratchCategoryMenuItem {',
+    /* ASTO: 每个分类独立圆角块、彼此留间隙（分开处理，不连成一片） */
     'padding: 0.375rem 0px;',
     'cursor: pointer;',
     'text-align: center;',
+    'border-radius: 8px;',
+    'margin: 0.125rem 0.25rem;',
+    'transition: background-color 150ms ease;',
   '}',
 
   '.scratchCategoryMenuHorizontal .scratchCategoryMenuItem {',
@@ -1338,6 +1364,7 @@ Blockly.Css.CONTENT = [
   '}',
 
   '.scratchCategoryItemBubble {',
+    /* ASTO: 恢复 Scratch 原版纯色圆点分类图标 */
     'width: 1.25rem;',
     'height: 1.25rem;',
     'border: 1px solid;',

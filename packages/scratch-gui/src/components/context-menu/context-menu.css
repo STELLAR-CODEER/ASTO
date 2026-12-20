@@ -12,10 +12,11 @@
     border: 1px solid $ui-black-transparent;
     border-radius: calc($space / 2);
     box-shadow: 0px 0px 5px 1px $shadow;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
     z-index: $z-index-context-menu;
 }
+
+/* ASTO: 弹出动画统一由 gui.css 的 .react-contextmenu--visible 处理。
+   不能在这里对 .context-menu 常驻加 animation+both，否则 all 菜单会被 fill-mode 强制 opacity:1 而常显。 */
 
 .menu-item {
     padding: 8px 12px;

@@ -8,8 +8,10 @@ const MENU_FILE = 'fileMenu';
 const MENU_LANGUAGE = 'languageMenu';
 const MENU_LOGIN = 'loginMenu';
 const MENU_MODE = 'modeMenu';
+const MENU_TOOLS = 'toolsMenu';
 const MENU_SETTINGS = 'settingsMenu';
 const MENU_ACCENT = 'accentMenu';
+const MENU_MENU_ALIGN = 'menuAlignMenu';
 const MENU_BLOCKS_THEME = 'blocksThemeMenu';
 const MENU_ERRORS = 'errorsMenu';
 
@@ -55,12 +57,13 @@ const rootMenu = new Menu('root')
         new Menu(MENU_SETTINGS)
             .addChild(new Menu(MENU_LANGUAGE))
             .addChild(new Menu(MENU_ACCENT))
+            .addChild(new Menu(MENU_MENU_ALIGN))
             .addChild(new Menu(MENU_BLOCKS_THEME))
     )
     .addChild(new Menu(MENU_FILE))
     .addChild(new Menu(MENU_EDIT))
     .addChild(new Menu(MENU_MODE))
-    .addChild(new Menu(MENU_SETTINGS))
+    .addChild(new Menu(MENU_TOOLS))
     .addChild(new Menu(MENU_LOGIN))
     .addChild(new Menu(MENU_ACCOUNT))
     .addChild(new Menu(MENU_ABOUT));
@@ -73,8 +76,10 @@ const initialState = {
     [MENU_LANGUAGE]: false,
     [MENU_LOGIN]: false,
     [MENU_MODE]: false,
+    [MENU_TOOLS]: false,
     [MENU_SETTINGS]: false,
     [MENU_ACCENT]: false,
+    [MENU_MENU_ALIGN]: false,
     [MENU_BLOCKS_THEME]: false,
     [MENU_ERRORS]: false
 };
@@ -144,6 +149,10 @@ const openModeMenu = () => openMenu(MENU_MODE);
 const closeModeMenu = () => closeMenu(MENU_MODE);
 const modeMenuOpen = state => state.scratchGui.menus[MENU_MODE];
 
+const openToolsMenu = () => openMenu(MENU_TOOLS);
+const closeToolsMenu = () => closeMenu(MENU_TOOLS);
+const toolsMenuOpen = state => state.scratchGui.menus[MENU_TOOLS];
+
 const openSettingsMenu = () => openMenu(MENU_SETTINGS);
 const closeSettingsMenu = () => closeMenu(MENU_SETTINGS);
 const settingsMenuOpen = state => state.scratchGui.menus[MENU_SETTINGS];
@@ -151,6 +160,10 @@ const settingsMenuOpen = state => state.scratchGui.menus[MENU_SETTINGS];
 const openAccentMenu = () => openMenu(MENU_ACCENT);
 const closeAccentMenu = () => closeMenu(MENU_ACCENT);
 const accentMenuOpen = state => state.scratchGui.menus[MENU_ACCENT];
+
+const openMenuAlignMenu = () => openMenu(MENU_MENU_ALIGN);
+const closeMenuAlignMenu = () => closeMenu(MENU_MENU_ALIGN);
+const menuAlignMenuOpen = state => state.scratchGui.menus[MENU_MENU_ALIGN];
 
 const openBlocksThemeMenu = () => openMenu(MENU_BLOCKS_THEME);
 const closeBlocksThemeMenu = () => closeMenu(MENU_BLOCKS_THEME);
@@ -184,12 +197,18 @@ export {
     openModeMenu,
     closeModeMenu,
     modeMenuOpen,
+    openToolsMenu,
+    closeToolsMenu,
+    toolsMenuOpen,
     openSettingsMenu,
     closeSettingsMenu,
     settingsMenuOpen,
     openAccentMenu,
     closeAccentMenu,
     accentMenuOpen,
+    openMenuAlignMenu,
+    closeMenuAlignMenu,
+    menuAlignMenuOpen,
     openBlocksThemeMenu,
     closeBlocksThemeMenu,
     blocksThemeMenuOpen,

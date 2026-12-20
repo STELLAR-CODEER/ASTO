@@ -43,6 +43,13 @@
 .blocks :global(.blocklyToolboxDiv) {
     border-right: 1px solid $ui-black-transparent;
     border-bottom: 1px solid $ui-black-transparent;
+    /* ASTO: 分类导航栏上下 R 角 + 右侧阴影，与工作区圆角分隔 */
+    border-top-left-radius: $space;
+    border-bottom-left-radius: $space;
+    border-top-right-radius: $space;
+    border-bottom-right-radius: $space;
+    margin-right: 4px;
+    box-shadow: 3px 0 8px 0 $ui-black-transparent;
     box-sizing: content-box;
     height: calc(100% - 3.25rem) !important;
 

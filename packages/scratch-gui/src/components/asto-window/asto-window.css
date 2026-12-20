@@ -1,0 +1,298 @@
+@import "../../css/colors.css";
+
+/* ASTO: Win11 风格可拖动窗口 */
+.window {
+    position: fixed;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--ui-white);
+    border: 1px solid var(--ui-black-transparent);
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+    font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--ui-modal-foreground);
+    transition: box-shadow 160ms ease, opacity 180ms ease, filter 180ms ease;
+    /* ASTO: 内容自成一个绘制层，内部图片纹理不会与舞台 WebGL canvas 混层。 */
+    isolation: isolate;
+    contain: paint;
+}
+
+/* ASTO: 只有真正移动时才提升为合成层，避免常驻合成层划过 WebGL 舞台
+   触发 GPU 纹理混合错误（图片弹窗覆盖舞台时的空白撕裂）。 */
+.window.animating,
+.window.dragging {
+    will-change: transform;
+}
+
+/* ASTO: 最大化/还原的矩形过渡。拖拽时由 .dragging 关掉，保证跟手。 */
+.window.animating {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ASTO: 拖拽期间去掉大范围阴影，避免移动时反复重绘压到 WebGL 舞台 */
+.window.dragging {
+    box-shadow: none;
+}
+
+/* ASTO: 非顶层窗口——标题栏去色、内容半透明，突出当前活动窗口。
+   顶层窗口（.active）保持正常显示。切换用 180ms 淡入淡出，不回弹。 */
+.window:not(.active) .titleBar {
+    background-color: var(--ui-black-transparent);
+    color: var(--text-primary);
+}
+
+.window:not(.active) .content {
+    opacity: 0.55;
+}
+
+.window.active .titleBar {
+    /* ASTO: 顶层窗口标题栏跟随菜单栏主题色 */
+    background-color: $menu-bar-background;
+    background-image: $menu-bar-background-image;
+    color: #fff;
+}
+
+.window.maximized {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+}
+
+/* ASTO: 生命周期动画——只用 scale/opacity，不覆盖定位用的 transform */
+@keyframes astoWindowOpen {
+    from { opacity: 0; scale: 0.97; }
+    to { opacity: 1; scale: 1; }
+}
+
+@keyframes astoWindowClose {
+    from { opacity: 1; scale: 1; }
+    to { opacity: 0; scale: 0.97; }
+}
+
+@keyframes astoWindowMinimize {
+    from { opacity: 1; scale: 1; }
+    to { opacity: 0; scale: 0.8; }
+}
+
+.window.opening,
+.window.restoring {
+    animation: astoWindowOpen 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.window.closing {
+    animation: astoWindowClose 170ms cubic-bezier(0.4, 0, 1, 1) both;
+    pointer-events: none;
+}
+
+.window.minimizing {
+    animation: astoWindowMinimize 190ms cubic-bezier(0.4, 0, 1, 1) both;
+    pointer-events: none;
+    transform-origin: left center;
+}
+
+/* 最小化：缩成底部标题栏条 */
+.window.minimized {
+    height: 2.25rem !important;
+    width: 20rem !important;
+    top: auto !important;
+    bottom: 1rem;
+    left: 50% !important;
+    transform: translateX(-50%);
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+
+.window.minimized .content,
+.window.minimized .resizeHandle {
+    display: none;
+}
+
+/* 标题栏 */
+.titleBar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-left: 0.6rem;
+    background-color: var(--ui-modal-header-background);
+    color: var(--ui-modal-header-foreground);
+    user-select: none;
+    cursor: default;
+    border-bottom: 1px solid var(--ui-black-transparent);
+}
+
+/* 左侧区域（Help/Back 按钮 + 图标），与右侧控制按钮等宽以让标题居中 */
+.titleLeft {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 8.25rem;
+    min-width: 0;
+    padding-left: 0.25rem;
+}
+
+.titleIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.4rem;
+}
+
+.titleIcon img {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.titleText {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.titleButtons {
+    display: flex;
+    flex-direction: row;
+    align-self: stretch;
+    flex: 0 0 8.25rem;
+    justify-content: flex-end;
+}
+
+.titleButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    cursor: default;
+    padding: 0;
+    -webkit-app-region: no-drag;
+}
+
+.titleButton:hover {
+    background-color: var(--ui-black-transparent);
+}
+
+.closeBtn:hover {
+    background-color: #e81123; /* Win11 关闭按钮红色 */
+}
+
+.closeBtn:hover span::before,
+.closeBtn:hover span::after {
+    background-color: #fff;
+}
+
+/* 用伪元素画 Win11 的 ─ □ ✕ 图标 */
+.minimizeBtn span {
+    position: relative;
+    width: 0.7rem;
+    height: 0.7rem;
+}
+
+.minimizeBtn span::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 55%;
+    width: 0.7rem;
+    height: 1px;
+    background-color: currentColor;
+}
+
+.maximizeBtn span {
+    position: relative;
+    width: 0.65rem;
+    height: 0.65rem;
+}
+
+.maximizeBtn span::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentColor;
+    box-sizing: border-box;
+}
+
+.closeBtn span {
+    position: relative;
+    width: 0.7rem;
+    height: 0.7rem;
+}
+
+.closeBtn span::before,
+.closeBtn span::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    height: 0.8rem;
+    background-color: currentColor;
+    transform-origin: center;
+}
+
+.closeBtn span::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.closeBtn span::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* 内容区 */
+.content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 右下角缩放手柄 */
+.resizeHandle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1rem;
+    height: 1rem;
+    cursor: nwse-resize;
+    z-index: 2;
+}
+
+.resizeHandle::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--ui-black-transparent);
+    border-bottom: 2px solid var(--ui-black-transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .window,
+    .window.animating,
+    .window.opening,
+    .window.restoring,
+    .window.closing,
+    .window.minimizing {
+        transition: none;
+        animation: none;
+    }
+}

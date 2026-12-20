@@ -158,12 +158,11 @@ $border-radius: 0.25rem;
 
 .mode-selector {
     display: flex;
-    max-width: 7.5rem;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     align-content: flex-start;
-    justify-content: space-between;
+    justify-content: flex-start;
 }
 
 .zoom-controls {

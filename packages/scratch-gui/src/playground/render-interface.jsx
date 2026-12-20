@@ -27,6 +27,7 @@ import TWProjectMetaFetcherHOC from '../lib/tw-project-meta-fetcher-hoc.jsx';
 import TWStateManagerHOC from '../lib/tw-state-manager-hoc.jsx';
 import SBFileUploaderHOC from '../lib/sb-file-uploader-hoc.jsx';
 import TWPackagerIntegrationHOC from '../lib/tw-packager-integration-hoc.jsx';
+import {openAstoWindow} from '../reducers/asto-windows';
 import SettingsStore from '../addons/settings-store-singleton';
 import '../lib/tw-fix-history-api';
 import GUI from './render-gui.jsx';
@@ -49,10 +50,12 @@ import styles from './interface.css';
 const isInvalidEmbed = window.parent !== window;
 
 const handleClickAddonSettings = addonId => {
+    // ASTO: 插件设置不再用 window.open 开独立窗口，改为编辑器内可拖动窗口。
     // addonId might be a string of the addon to focus on, undefined, or an event (treat like undefined)
-    const path = process.env.ROUTING_STYLE === 'wildcard' ? 'addons' : 'addons.html';
-    const url = `${process.env.ROOT}${path}${typeof addonId === 'string' ? `#${addonId}` : ''}`;
-    window.open(url);
+    const hash = typeof addonId === 'string' ? addonId : '';
+    if (window.ReduxStore) {
+        window.ReduxStore.dispatch(openAstoWindow('addons', hash));
+    }
 };
 
 const messages = defineMessages({

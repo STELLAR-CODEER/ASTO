@@ -1,6 +1,7 @@
 import ScratchStorage from '@turbowarp/scratch-storage';
 
 import defaultProject from './default-project';
+import {getAssetURL} from './asto-asset-relay';
 
 /**
  * Wrapper for ScratchStorage which adds default web sources.
@@ -55,7 +56,9 @@ class Storage extends ScratchStorage {
         this.assetHost = assetHost;
     }
     getAssetGetConfig (asset) {
-        return `${this.assetHost}/internalapi/asset/${asset.assetId}.${asset.dataFormat}/get/`;
+        const md5ext = `${asset.assetId}.${asset.dataFormat}`;
+        // ASTO: 桌面端走本地素材中继站（磁盘缓存 + 上游竞速），其它场景保留原 assetHost
+        return getAssetURL(md5ext, false, this.assetHost);
     }
     getAssetCreateConfig (asset) {
         return {

@@ -151,7 +151,10 @@ class RenderWebGL extends EventEmitter {
             alpha: true,
             stencil: true,
             antialias: false,
-            powerPreference: RenderWebGL.powerPreference
+            powerPreference: RenderWebGL.powerPreference,
+            // ASTO: 保留绘图缓冲。弹窗作为独立合成层划过舞台时，浏览器会重新合成
+            // 图层；若不保留缓冲，canvas 内容会被清空却未及时重绘，露出黑色空白。
+            preserveDrawingBuffer: true
         };
         return twgl.getContext(canvas, contextAttribs);
     }

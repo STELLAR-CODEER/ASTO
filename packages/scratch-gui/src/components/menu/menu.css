@@ -1,15 +1,47 @@
 @import "../../css/colors.css";
 
+/* ASTO: 顶部菜单栏下拉「卷帘」展开动画 */
+@keyframes astoMenuRollDown {
+    0% {
+        opacity: 0;
+        transform: scaleY(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+/* ASTO: 二级子菜单保留轻微弹出动画（横向展开） */
+@keyframes astoMenuPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
 .menu {
     position: absolute;
     border: 1px solid $ui-black-transparent;
-    border-radius: 0 0 8px 8px;
+    border-radius: 8px; /* ASTO: 菜单四角圆润 */
     background-color: $menu-bar-background;
     padding: 0;
     margin: 0;
     min-width: 186px;
     overflow: visible;
     box-shadow: 0 8px 8px 0 $shadow;
+    transform-origin: top center;
+    animation: astoMenuRollDown 200ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu {
+        animation: none;
+    }
 }
 
 .menu.left {
@@ -53,6 +85,12 @@
     height: max-content;
     overflow: hidden;
     border-radius: 8px;
+    transform-origin: left center;
+    animation: astoMenuPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.submenu.left {
+    transform-origin: right center;
 }
 
 .submenu.right {
@@ -75,9 +113,8 @@
     display: block;
 }
 
-:not(:has(> .menu-item.expanded)) > .menu-item:hover > .submenu {
-    display: block;
-}
+/* ASTO: 移除纯 :hover 显示子菜单的规则。鼠标斜穿菜单项间隙时会误触发相邻项，
+   导致「移到子菜单被判定成移到下面选项」。子菜单统一由点击/展开状态控制。 */
 
 /* Fallback styling for webkit browsers that don't support scrollbar-color */
 

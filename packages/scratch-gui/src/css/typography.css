@@ -1,5 +1,41 @@
 body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* ASTO: 界面正文默认无衬线，作为字体层次的基础 */
+    font-family: "Helvetica Neue", Helvetica, "Microsoft YaHei", Arial, sans-serif;
+}
+
+/* ASTO: 字体层次化——不同区域不同字体与字重，避免整篇一个样 */
+/* 顶部菜单栏：紧凑现代无衬线 + 加粗 */
+:global(header[class*="menu-bar_menu-bar_"]),
+:global([class*="menu-bar_menu-bar_"]) {
+    font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* 竖排标签栏（代码/造型/声音）：圆润无衬线 + 中等字重 */
+:global([class*="gui_tab-list_"]) {
+    font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 500;
+}
+
+/* 积木分类名（运动/外观…）：加粗，清晰可辨 */
+:global(.blocklyTreeLabel),
+:global([class*="scratchCategoryMenuItemLabel"]) {
+    font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 700;
+}
+
+/* 积木文字：等宽数字感，圆润 */
+:global(.blocklyText) {
+    font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 弹窗与区块标题：衬线感突出层次 */
+:global([class*="modal_modal-title_"]),
+:global([class*="modal_header_"]) {
+    font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
 }
 
 h2 {

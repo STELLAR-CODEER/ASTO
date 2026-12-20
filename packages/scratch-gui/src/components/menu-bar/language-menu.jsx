@@ -37,6 +37,10 @@ class LanguageMenu extends React.PureComponent {
     }
 
     handleMouseOver () {
+        // ASTO: 鼠标移上去就展开对应子菜单（Redux 精确控制，红色关闭兄弟项）
+        if (!this.props.menuOpen) {
+            this.props.onRequestOpen();
+        }
         // If we are using hover rather than clicks for submenus, scroll the selected option into view
         if (!this.props.menuOpen && this.selectedRef) {
             this.scrollSelectedIntoView();

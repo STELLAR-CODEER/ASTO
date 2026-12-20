@@ -17,6 +17,7 @@
     transition: 0.2s;
     cursor: pointer;
     user-select: none;
+    border-radius: 0.5rem 0.5rem 0 0; /* ASTO: 大圆角头部 */
 }
 
 [dir="ltr"] .backpack-header {
@@ -27,13 +28,35 @@
     border-top-left-radius: $space;
 }
 
+/* ASTO: 书包开合动画——收起时高度归零、淡出、上移；展开时丝滑展开 */
 .backpack-list {
     position: relative;
     display: flex;
     flex-direction: row;
     align-items: center;
     border-right: 1px solid $ui-black-transparent;
+    max-height: 0;
+    min-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-6px);
+    transition: max-height 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.backpack-list.expanded {
+    max-height: 5.5rem;
     min-height: 5.5rem;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backpack-list {
+        transition: none;
+        transform: none;
+    }
 }
 
 /* Absolute position the inner list to allow scrolling inside flex sized container */

@@ -18,14 +18,21 @@ import {
 } from '../reducers/color-picker';
 
 import {setHighQualityPenState} from '../reducers/tw';
+import {on as busOn} from '../lib/asto-tools-bus';
 
 const colorPickerRadius = 20;
 const dragThreshold = 3; // Same as the block drag threshold
+// ASTO: 弹窗停止移动/动画结束后，继续补绘的帧数。
+// 目的：覆盖阴影恢复、合成层降级那一瞬间对 WebGL backbuffer 的擦除，
+// 避免舞台留下永久黑块。约 12 帧 ≈ 200ms，足够合成器稳定，代价极小。
+const REDRAW_TAIL_FRAMES = 12;
 
 class Stage extends React.Component {
     constructor (props) {
         super(props);
         bindAll(this, [
+            'onForceRedraw',
+            'forceRedrawLoop',
             'attachMouseEvents',
             'cancelMouseDownTimeout',
             'detachMouseEvents',
@@ -45,6 +52,11 @@ class Stage extends React.Component {
             'drawDragCanvas',
             'positionDragCanvas'
         ]);
+        this.forceRedrawRaf = null;
+        // ASTO: 活动引用计数——同一时刻可能有多个弹窗在动画/移动。
+        // 只有计数归零才进入尾帧补绘，避免一个弹窗停下就把另一个还在动的弹窗的重绘掐断。
+        this.forceRedrawRefs = 0;
+        this.forceRedrawTail = 0;
         this.state = {
             mouseDownTimeoutId: null,
             mouseDownPosition: null,
@@ -92,6 +104,46 @@ class Stage extends React.Component {
         this.updateRect();
         this.renderer.resize(this.rect.width, this.rect.height);
         this.props.vm.runtime.addListener('QUESTION', this.questionListener);
+        // ASTO: 弹窗拖拽期间强制重绘舞台，即时修复 GPU 合成造成的 canvas 撕裂
+        this.unsubForceRedraw = busOn('stage:forceRedraw', this.onForceRedraw);
+    }
+
+    /**
+     * ASTO: 弹窗（拖拽/缩放/开关/最大化动画）经过舞台时，Chromium 的 GPU 合成
+     * 会把 WebGL canvas 与弹窗纹理混层，导致舞台出现空白/撕裂。
+     *
+     * 用引用计数管理多个弹窗：只要还有任一弹窗处于活动态就持续重绘；
+     * 全部停下后不立即停止，而是再补绘 REDRAW_TAIL_FRAMES 帧——因为阴影恢复、
+     * 合成层降级恰好发生在"停止"这一刻，若不补绘，被擦掉的 backbuffer 会永久留黑。
+     */
+    onForceRedraw ({active}) {
+        if (active) {
+            this.forceRedrawRefs += 1;
+            this.forceRedrawTail = 0;
+            if (this.forceRedrawRaf === null) this.forceRedrawLoop();
+        } else {
+            this.forceRedrawRefs = Math.max(0, this.forceRedrawRefs - 1);
+            if (this.forceRedrawRefs === 0 && this.forceRedrawRaf !== null) {
+                // 进入尾帧补绘阶段，不立刻 cancel
+                this.forceRedrawTail = REDRAW_TAIL_FRAMES;
+            }
+        }
+    }
+
+    forceRedrawLoop () {
+        this.forceRedrawRaf = requestAnimationFrame(() => {
+            try { this.props.vm.renderer.draw(); } catch (e) { /* 忽略渲染异常 */ }
+            if (this.forceRedrawRefs > 0) {
+                // 仍有弹窗活动，继续重绘
+                this.forceRedrawLoop();
+            } else if (this.forceRedrawTail > 0) {
+                // 活动已结束，补绘尾帧直到合成稳定
+                this.forceRedrawTail -= 1;
+                this.forceRedrawLoop();
+            } else {
+                this.forceRedrawRaf = null;
+            }
+        });
     }
     shouldComponentUpdate (nextProps, nextState) {
         return this.props.stageSize !== nextProps.stageSize ||
@@ -118,6 +170,13 @@ class Stage extends React.Component {
         this.detachMouseEvents(this.canvas);
         this.detachRectEvents();
         this.stopColorPickingLoop();
+        if (this.unsubForceRedraw) this.unsubForceRedraw();
+        if (this.forceRedrawRaf !== null) {
+            cancelAnimationFrame(this.forceRedrawRaf);
+            this.forceRedrawRaf = null;
+        }
+        this.forceRedrawRefs = 0;
+        this.forceRedrawTail = 0;
         this.props.vm.runtime.removeListener('QUESTION', this.questionListener);
     }
     questionListener (question) {

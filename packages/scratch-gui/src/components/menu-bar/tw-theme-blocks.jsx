@@ -104,6 +104,7 @@ const BlocksThemeMenu = ({
         <div
             className={styles.option}
             onClick={onOpenMenu}
+            onMouseEnter={onOpenMenu}
         >
             <ThemeIcon id={theme.blocks} />
             <span className={styles.submenuLabel}>

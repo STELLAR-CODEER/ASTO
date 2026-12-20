@@ -1,18 +1,10 @@
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
-import {injectIntl, intlShape, defineMessages} from 'react-intl';
+import {injectIntl, intlShape} from 'react-intl';
 
 import LibraryItemComponent from '../components/library-item/library-item.jsx';
-
-const messages = defineMessages({
-    incompatible: {
-        // eslint-disable-next-line max-len
-        defaultMessage: 'This extension is incompatible with Scratch. Projects made with it cannot be uploaded to the Scratch website. Are you sure you want to enable it?',
-        description: 'Confirm loading Scratch-incompatible extension',
-        id: 'tw.confirmIncompatibleExtension'
-    }
-});
+import {getAssetURL} from '../lib/asto-asset-relay';
 
 class LibraryItem extends React.PureComponent {
     constructor (props) {
@@ -48,15 +40,8 @@ class LibraryItem extends React.PureComponent {
             return;
         }
 
-        if (
-            !this.props.favorite &&
-            this.props.incompatibleWithScratch &&
-            !e.shiftKey &&
-            // eslint-disable-next-line no-alert
-            !confirm(this.props.intl.formatMessage(messages.incompatible))
-        ) {
-            return;
-        }
+        // ASTO: 移除了「此扩展与 Scratch 不兼容，无法上传到 Scratch 网站」的 confirm 提醒，
+        // 使用 TurboWarp 拓展时不再弹出该提示。
 
         if (!this.props.disabled) {
             if (this.props.href) {
@@ -138,8 +123,9 @@ class LibraryItem extends React.PureComponent {
     }
     render () {
         const iconMd5 = this.curIconMd5();
+        // ASTO: 桌面端走本地素材中继站，其他场景保留官方 CDN 兜底
         const iconURL = iconMd5 ?
-            `https://cdn.assets.scratch.mit.edu/internalapi/asset/${iconMd5}/get/` :
+            getAssetURL(iconMd5, true) :
             this.props.iconRawURL;
         return (
             <LibraryItemComponent

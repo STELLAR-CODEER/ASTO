@@ -30,50 +30,159 @@ const evaluateCSS = css => {
     return css;
 };
 
+// ASTO: 圆形揭幕主题切换——用原生 View Transitions API 在合成层做动画，
+// 不再给成百上千个元素逐帧加 CSS transition（那会把主线程拖垮）。
+// 全局记录最近指针位置，作为揭幕圆心；passive 监听，仅两次数字赋值，开销可忽略。
+let revealOrigin = null;
+if (typeof window !== 'undefined') {
+    const trackPointer = e => {
+        if (e && typeof e.clientX === 'number') {
+            revealOrigin = {x: e.clientX, y: e.clientY};
+        }
+    };
+    window.addEventListener('pointerdown', trackPointer, {capture: true, passive: true});
+    window.addEventListener('pointermove', trackPointer, {capture: true, passive: true});
+}
+
+// 当前正在进行的揭幕动画；连续快速切换时先跳过上一个，避免堆积
+let activeReveal = null;
+
+// 揭幕「免疫期」：View Transitions 会用快照覆盖真实 DOM，导致 :hover 短暂丢失；
+// 快照移除时浏览器还会重算 hover 再派发一次 mouseleave。这两种情况都会让菜单误判为
+// 「鼠标移开」而关闭面板。菜单组件据此在这段时间内冻结「移开自动关闭」逻辑。
+// 用一个时间戳变量（而非布尔标记）表示免疫截止时刻，避免压缩工具对跨模块布尔量的错误优化。
+const REVEAL_DURATION = 420;
+const REVEAL_COOLDOWN = 700;
+let revealImmuneUntil = 0;
+const isThemeRevealing = () => Date.now() < revealImmuneUntil;
+
+/**
+ * 以圆形揭幕的方式提交一次主题变更。
+ * @param {Function} commit 同步更新 DOM（CSS 变量）的回调
+ */
+const runThemeReveal = commit => {
+    const reduceMotion = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 不支持 View Transitions / 用户要求减少动画：直接提交，无动画
+    if (typeof document.startViewTransition !== 'function' || reduceMotion) {
+        commit();
+        return;
+    }
+
+    if (activeReveal) {
+        try {
+            activeReveal.skipTransition();
+        } catch (e) {
+            // 已结束的 transition 可能抛错，忽略
+        }
+    }
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const inView = revealOrigin &&
+        revealOrigin.x >= 0 && revealOrigin.x <= w &&
+        revealOrigin.y >= 0 && revealOrigin.y <= h;
+    const origin = inView ? revealOrigin : {x: w / 2, y: h / 2};
+    // 半径取圆心到视口四角的最大距离，保证揭幕覆盖全屏
+    const radius = Math.hypot(
+        Math.max(origin.x, w - origin.x),
+        Math.max(origin.y, h - origin.y)
+    );
+
+    const transition = document.startViewTransition(() => {
+        commit();
+    });
+    activeReveal = transition;
+    // 揭幕期间免疫关闭（用 Infinity 表示动画进行中）
+    revealImmuneUntil = Infinity;
+
+    transition.ready.then(() => {
+        // 只对「新快照」做 clip-path 扩散：旧主题保持静止，新主题从圆心揭开覆盖
+        document.documentElement.animate(
+            {
+                clipPath: [
+                    `circle(0px at ${origin.x}px ${origin.y}px)`,
+                    `circle(${radius}px at ${origin.x}px ${origin.y}px)`
+                ]
+            },
+            {
+                duration: 420,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)'
+            }
+        );
+    }).catch(() => {
+        // startViewTransition 被跳过时 ready 会 reject，忽略
+    });
+
+    const finishReveal = () => {
+        if (activeReveal === transition) {
+            activeReveal = null;
+            // 揭幕结束，进入冷却期：快照移除时浏览器重算 hover 派发的 mouseleave 也不关闭
+            revealImmuneUntil = Date.now() + REVEAL_COOLDOWN;
+        }
+    };
+    transition.finished.then(finishReveal).catch(finishReveal);
+};
+
 /**
  * @param {Theme} theme the theme
  */
 const applyGuiColors = theme => {
     const doc = document.documentElement;
 
-    const defaultGuiColors = Theme.light.getGuiColors();
-    for (const [name, value] of Object.entries(defaultGuiColors)) {
-        doc.style.setProperty(`--${name}-default`, value);
-    }
+    // ASTO: 首次应用（页面加载）直接设置，不做揭幕动画
+    const isFirstApply = !doc.style.getPropertyValue('--looks-secondary');
 
-    const guiColors = theme.getGuiColors();
-    for (const [name, value] of Object.entries(guiColors)) {
-        doc.style.setProperty(`--${name}`, value);
-    }
+    // 把真正的 DOM 更新抽成同步 commit，供 View Transition 快照回调使用
+    const commit = () => {
+        const defaultGuiColors = Theme.light.getGuiColors();
+        for (const [name, value] of Object.entries(defaultGuiColors)) {
+            doc.style.setProperty(`--${name}-default`, value);
+        }
 
-    const blockColors = theme.getBlockColors();
-    doc.style.setProperty('--editorTheme3-blockText', blockColors.text);
-    doc.style.setProperty('--editorTheme3-inputColor', blockColors.textField);
-    doc.style.setProperty('--editorTheme3-inputColor-text', blockColors.textFieldText);
-    for (const color of BLOCK_COLOR_NAMES) {
-        doc.style.setProperty(`--editorTheme3-${color}-primary`, blockColors[color].primary);
-        doc.style.setProperty(`--editorTheme3-${color}-secondary`, blockColors[color].secondary);
-        doc.style.setProperty(`--editorTheme3-${color}-tertiary`, blockColors[color].tertiary);
-        doc.style.setProperty(`--editorTheme3-${color}-field-background`, blockColors[color].quaternary);
-    }
+        const guiColors = theme.getGuiColors();
+        for (const [name, value] of Object.entries(guiColors)) {
+            doc.style.setProperty(`--${name}`, value);
+        }
 
-    // Some browsers will color their interfaces to match theme-color, so if we make it the same color as our
-    // menu bar, it'll look pretty cool.
-    let metaThemeColor = document.head.querySelector('meta[name=theme-color]');
-    if (!metaThemeColor) {
-        metaThemeColor = document.createElement('meta');
-        metaThemeColor.setAttribute('name', 'theme-color');
-        document.head.appendChild(metaThemeColor);
-    }
-    metaThemeColor.setAttribute('content', evaluateCSS(guiColors['menu-bar-background']));
+        const blockColors = theme.getBlockColors();
+        doc.style.setProperty('--editorTheme3-blockText', blockColors.text);
+        doc.style.setProperty('--editorTheme3-inputColor', blockColors.textField);
+        doc.style.setProperty('--editorTheme3-inputColor-text', blockColors.textFieldText);
+        for (const color of BLOCK_COLOR_NAMES) {
+            doc.style.setProperty(`--editorTheme3-${color}-primary`, blockColors[color].primary);
+            doc.style.setProperty(`--editorTheme3-${color}-secondary`, blockColors[color].secondary);
+            doc.style.setProperty(`--editorTheme3-${color}-tertiary`, blockColors[color].tertiary);
+            doc.style.setProperty(`--editorTheme3-${color}-field-background`, blockColors[color].quaternary);
+        }
 
-    // a horrible hack for icons...
-    window.Recolor = {
-        primary: guiColors['looks-secondary']
+        // Some browsers will color their interfaces to match theme-color, so if we make it the same color as our
+        // menu bar, it'll look pretty cool.
+        let metaThemeColor = document.head.querySelector('meta[name=theme-color]');
+        if (!metaThemeColor) {
+            metaThemeColor = document.createElement('meta');
+            metaThemeColor.setAttribute('name', 'theme-color');
+            document.head.appendChild(metaThemeColor);
+        }
+        metaThemeColor.setAttribute('content', evaluateCSS(guiColors['menu-bar-background']));
+
+        // a horrible hack for icons...
+        window.Recolor = {
+            primary: guiColors['looks-secondary']
+        };
+        AddonHooks.recolorCallbacks.forEach(i => i());
     };
-    AddonHooks.recolorCallbacks.forEach(i => i());
+
+    if (isFirstApply) {
+        commit();
+    } else {
+        runThemeReveal(commit);
+    }
 };
 
 export {
-    applyGuiColors
+    applyGuiColors,
+    isThemeRevealing
 };

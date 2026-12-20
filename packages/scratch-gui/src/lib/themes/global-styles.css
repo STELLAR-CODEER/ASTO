@@ -7,6 +7,20 @@
     color-scheme: var(--color-scheme);
 }
 
+/* ASTO: 主题切换圆形揭幕（View Transitions API）。
+   新/旧快照都禁用默认 cross-fade，动画由 JS 的 Web Animations API
+   对新快照做 clip-path circle 扩散，全程在合成层，不卡主线程。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* 新快照覆盖在旧快照之上，才能从圆心揭开 */
+::view-transition-new(root) {
+    z-index: 1;
+}
+
 /* popover is used by gui and paint */
 /* some of these are duplicated over there too; !important makes sure these win */
 :global(.Popover) {

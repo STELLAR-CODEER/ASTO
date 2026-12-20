@@ -1,0 +1,24 @@
+/* ASTO 工作区音谱：纸上的淡墨小节线，不用渐变、发光或玻璃 */
+.root {
+    position: absolute;
+    left: 3.6rem;
+    right: 0;
+    bottom: 0;
+    height: 4.5rem;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    border-bottom-left-radius: 0.4rem;
+}
+
+.wave {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root {
+        opacity: 0.7;
+    }
+}

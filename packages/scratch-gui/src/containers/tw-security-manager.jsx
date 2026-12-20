@@ -30,6 +30,10 @@ const isTrustedExtension = url => (
     // For development.
     url.startsWith('http://localhost:8000/') ||
 
+    // ASTO: 内置拓展与个人拓展库都从本地加载，同源可信，走无沙盒模式。
+    url.includes('/asto-extensions/') ||
+    url.startsWith('blob:') ||
+
     extensionsTrustedByUser.has(url)
 );
 

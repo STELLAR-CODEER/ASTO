@@ -14,6 +14,54 @@
   display: none !important;
 }
 
+/* ASTO: 标签栏左上角放大镜按钮 */
+.sa-find-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  order: -1; /* ASTO: 提到三个 tab 之前，位于标签栏左上角 */
+  flex: 0 0 auto;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0.2rem auto 0.3rem;
+  padding: 0;
+  border: 1px solid var(--ui-black-transparent);
+  border-radius: 0.7rem;
+  background-color: var(--ui-white);
+  color: var(--ui-black-transparent);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.sa-find-toggle:hover {
+  background-color: var(--ui-primary);
+}
+.sa-find-toggle.is-active {
+  background-color: var(--looks-secondary, #e5e5e5);
+  color: #fff;
+}
+.sa-find-toggle[hidden] {
+  display: none !important;
+}
+
+/* ASTO: 搜索框收起/展开——从放大镜图标弹出到工作区 */
+.sa-find-bar.sa-find-collapsed {
+  opacity: 0;
+  transform: scale(0.86) translateX(-1.2rem);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.sa-find-bar.sa-find-open {
+  opacity: 1;
+  transform: scale(1) translateX(0);
+  transform-origin: left center;
+  pointer-events: auto;
+  animation: saFindPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes saFindPop {
+  0% { opacity: 0; transform: scale(0.86) translateX(-1.2rem); }
+  100% { opacity: 1; transform: scale(1) translateX(0); }
+}
+
 .sa-find-wrapper {
   overflow: visible;
   position: relative;

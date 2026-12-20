@@ -29,6 +29,27 @@
     /* reset dark styles inherited from dark mode */
     color-scheme: light;
     color: $text-primary-default;
+
+    /* ASTO: 切换舞台大小（小/大/全屏）时平滑缩放，避免瞬间跳变。
+       尺寸由 JS 内联写入，CSS transition 对 inline 变化同样生效；
+       只在切换瞬间跑，平时无开销。丝滑缓动，不回弹。 */
+    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                height 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* canvas 的显示尺寸也内联变化，让它跟随舞台一起平滑缩放 */
+.stage > canvas {
+    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                height 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* ASTO: 让 WebGL canvas 拥有稳定且独立的合成层。图片弹窗划过时，
+       浏览器不会把两组纹理混在同一层里重绘，避免舞台出现空白撕裂。 */
+    transform: translateZ(0);
+    isolation: isolate;
+    /* ASTO: 兜底底色。canvas 是 alpha:true，GPU 合成擦掉某帧时会露出下层；
+       给白色不透明底（Scratch 舞台默认就是白底），即使被擦也只是白，
+       不会再出现截图里那种刺眼的黑色断层。 */
+    background-color: #fff;
 }
 
 .stage.full-screen {
@@ -53,6 +74,8 @@
 
 .stage-wrapper {
     position: relative;
+    /* ASTO: 舞台列宽（内联 minWidth）随舞台一起平滑变化，避免右侧面板瞬跳 */
+    transition: min-width 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* we want stage overlays to all be positioned in the same spot as the stage, but can't put them inside the border
@@ -65,6 +88,9 @@ stage doesn't "spill" out from under its rounded corners. instead, shift these o
 
     /* the overlay itself should not capture pointer events; only its child elements can do that */
     pointer-events: none;
+
+    /* ASTO: 舞台缩放时浮层 transform 跟舞台同步过渡 */
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stage-overlays.full-screen {
@@ -98,6 +124,10 @@ stage doesn't "spill" out from under its rounded corners. instead, shift these o
     left: 0;
     overflow: hidden;
     pointer-events: none;
+
+    /* ASTO: 绿旗/提问浮层尺寸随舞台同步过渡 */
+    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                height 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mic-indicator {
@@ -156,4 +186,15 @@ stage doesn't "spill" out from under its rounded corners. instead, shift these o
 @keyframes flash {
     0% { opacity: 1; }
     100% { opacity: 0; }
+}
+
+/* ASTO: 尊重减少动画偏好——舞台切换改为瞬时，不做缩放过渡 */
+@media (prefers-reduced-motion: reduce) {
+    .stage,
+    .stage > canvas,
+    .stage-wrapper,
+    .stage-overlays,
+    .stage-bottom-wrapper {
+        transition: none;
+    }
 }

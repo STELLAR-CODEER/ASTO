@@ -81,15 +81,16 @@ const Backpack = ({
                 </ComingSoonTooltip>
             )}
         </div>
-        {expanded ? (
-            <div
-                className={classNames(styles.backpackList, {
-                    [styles.dragOver]: dragOver || blockDragOver
-                })}
-                ref={containerRef}
-                onMouseEnter={onMouseEnter}
-                onMouseLeave={onMouseLeave}
-            >
+        {/* ASTO: 始终渲染，用 class 控制展开/收起动画（不再条件卸载） */}
+        <div
+            className={classNames(styles.backpackList, {
+                [styles.dragOver]: dragOver || blockDragOver,
+                [styles.expanded]: expanded
+            })}
+            ref={containerRef}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+        >
                 {/* eslint-disable-next-line no-negated-condition */}
                 {error !== false ? (
                     <div className={styles.statusMessage}>
@@ -153,8 +154,7 @@ const Backpack = ({
                         )
                     )
                 )}
-            </div>
-        ) : null}
+        </div>
     </div>
 );
 
